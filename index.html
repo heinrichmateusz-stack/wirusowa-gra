@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d18">
+<title>SYGNAL — Globalny Kryzys Cyfrowy</title>
+<meta name="claude:search" content="Strategiczna gra przeglądarkowa w czasie rzeczywistym: gracz kieruje centrum obrony globalnej sieci i powstrzymuje rozprzestrzeniającą się anomalię cyfrową. Interaktywna mapa świata z kropek, węzły, zapory, laboratoria, drzewko technologii, zdarzenia decyzyjne, combo i osiągnięcia. Ciemny, neonowy interfejs w stylu centrum dowodzenia; gra typu tower defense / strategia kryzysowa.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070d18;--panel:rgba(13,23,40,.86);--line:rgba(119,168,216,.17);--muted:#91a4bc;--text:#eaf2ff;--cyan:#50d9ef;--blue:#609cff;--amber:#ffc66d;--red:#ff667d;--green:#69e0b1;--violet:#b49bff;--shadow:0 18px 60px #0008;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#163052 0%,transparent 55%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#4e8bb512 1px,transparent 1px),linear-gradient(90deg,#4e8bb512 1px,transparent 1px);background-size:34px 34px}
+button,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.mono{font-family:"DM Mono",monospace}.muted{color:var(--muted)}.hidden{display:none!important}
+.cyan{color:var(--cyan)}.amber{color:var(--amber)}.red{color:var(--red)}.green{color:var(--green)}.violet{color:var(--violet)}
+.app{position:relative;max-width:1680px;margin:auto;padding:14px;padding-top:max(14px,env(safe-area-inset-top));min-height:100vh;display:flex;flex-direction:column;gap:12px}
+.topbar,.panel,.bottom{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px);box-shadow:var(--shadow);border-radius:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#1d5575,#172843);border:1px solid #50d9ef66;color:var(--cyan);font-size:21px;box-shadow:0 0 22px #50d9ef33 inset}
+.eyebrow{font:11px "DM Mono",monospace;letter-spacing:.17em;color:var(--cyan);text-transform:uppercase}.brand h1{font-size:17px;margin:2px 0 0;letter-spacing:.04em}
+.stats{display:flex;gap:clamp(10px,2vw,26px);align-items:center;flex-wrap:wrap}
+.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.stat strong{font:700 17px "DM Mono",monospace;display:block;margin-top:3px}.stat em{font:500 10px "DM Mono",monospace;font-style:normal;color:var(--green);margin-left:4px}
+.bar-stat{min-width:140px;width:170px}.bar-head{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;letter-spacing:.06em}.bar-head b{font-family:"DM Mono",monospace;color:var(--text)}
+.track{height:7px;border-radius:9px;background:#1a2a40;overflow:hidden;position:relative}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .35s,background .35s}
+.fill.integ{background:linear-gradient(90deg,var(--green),var(--cyan))}.fill.warn{background:linear-gradient(90deg,var(--amber),#ff9d5c)}.fill.crit{background:linear-gradient(90deg,var(--red),#ff3d6a)}
+.fill.deploy{background:linear-gradient(90deg,var(--green),#b7ffde);animation:shimmer 1.2s linear infinite;background-size:200% 100%}@keyframes shimmer{to{background-position:-200% 0}}
+.controls{display:flex;gap:4px;background:#091322;padding:4px;border:1px solid var(--line);border-radius:11px}.controls button{border:1px solid transparent;background:transparent;padding:8px 11px;border-radius:8px;font-size:12px;font-weight:800;color:#a8bad0;min-width:38px}.controls button.active{background:#1b3d58;color:var(--cyan);border-color:#50d9ef55}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;flex:1;min-height:560px}
+.map-panel{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:560px}
+.panel-head{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font-size:13px;margin:0;letter-spacing:.06em;text-transform:uppercase}.panel-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.map-wrap{position:relative;flex:1;min-height:420px;touch-action:none;overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.map-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,#02060de0 100%)}
+.map-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#10263be8;border:1px solid #50d9ef55;border-radius:99px;padding:8px 14px;font-size:11px;color:#bcefff;white-space:nowrap;pointer-events:none;z-index:2;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.pause-badge{position:absolute;top:50px;left:50%;transform:translateX(-50%);font:800 12px "DM Mono",monospace;letter-spacing:.3em;color:var(--amber);background:#2a200ccc;border:1px solid #ffc66d66;padding:6px 14px;border-radius:8px;z-index:2;pointer-events:none;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.45}}
+.map-legend{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:4px;background:#081321d9;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:10px;color:var(--muted);z-index:2;pointer-events:none}.key{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.zoom-ctl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px;z-index:2}.zoom-ctl button{width:34px;height:34px;border-radius:9px;background:#0a1727e8;border:1px solid var(--line);font-weight:800;color:#b9d3ea}
+.abilities{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;z-index:3;padding:7px;background:#06101ce6;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.ab{position:relative;width:78px;min-width:78px;height:68px;border-radius:11px;background:#0c1b2e;border:1px solid #2a4560;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden;transition:transform .12s,border-color .2s}
+.ab:hover:not(:disabled){border-color:#50d9efaa;transform:translateY(-2px)}.ab:disabled{cursor:not-allowed}.ab:disabled .ab-ico,.ab:disabled .ab-name{opacity:.45}
+.ab-ico{font-size:19px;line-height:1}.ab-name{font-size:10px;font-weight:800;letter-spacing:.02em}.ab-cost{font:10px "DM Mono",monospace;color:var(--amber)}
+.ab-key{position:absolute;top:3px;left:5px;font:9px "DM Mono",monospace;color:#6f8aa6}.ab-cd{position:absolute;inset:0;background:conic-gradient(#020812d0 var(--p,0%),transparent 0);pointer-events:none}.ab-cdt{position:absolute;top:3px;right:5px;font:700 9px "DM Mono",monospace;color:var(--amber)}
+.ab.lock:after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:16px;background:#050b14e6}
+.ab.ready{box-shadow:0 0 0 1px #50d9ef55,0 0 16px #50d9ef22 inset}
+.side{display:flex;flex-direction:column;gap:12px}.side .panel{padding:14px}.side h3{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#b8cbe0;display:flex;justify-content:space-between;align-items:center}
+.region-name{font-size:19px;font-weight:800;margin-bottom:2px}.region-sub{font-size:11px;color:var(--muted);margin-bottom:10px}
+.chip{display:inline-block;font:700 9px "DM Mono",monospace;letter-spacing:.08em;padding:3px 7px;border-radius:6px;border:1px solid currentColor;background:#ffffff08}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.mini{padding:9px;background:#091524;border:1px solid var(--line);border-radius:10px}.mini small{display:block;color:var(--muted);font-size:10px}.mini strong{display:block;font:700 14px "DM Mono",monospace;margin-top:4px}
+.node-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.act{text-align:left;background:#0a1727;border:1px solid var(--line);border-radius:10px;padding:9px 10px;transition:.15s;display:flex;flex-direction:column;gap:2px;min-height:52px}.act:hover:not(:disabled){border-color:#50d9ef88;background:#0e2034}.act:disabled{opacity:.38;cursor:not-allowed}.act b{font-size:12px}.act small{font:10px "DM Mono",monospace;color:var(--amber)}.act .k{float:right;color:#5f7b96;font:9px "DM Mono",monospace}
+.act.wide{grid-column:1/-1}.act.danger{border-color:#ff667d55}.act.on{border-color:#ffc66d88;background:#2a200c55}
+.traits{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.trait{font-size:10px;font-weight:700;padding:4px 8px;border-radius:7px;background:#2a0e17;border:1px solid #ff667d55;color:#ffb3c0;cursor:help}
+.trait.none{background:#0c1a2b;border-color:var(--line);color:var(--muted);cursor:default}
+.strain{font:700 15px "DM Mono",monospace;color:var(--red);margin-bottom:6px;text-shadow:0 0 12px #ff667d66}
+#spark{width:100%;height:92px;display:block;border-radius:9px;background:#07111e;border:1px solid var(--line)}
+.spark-legend{display:flex;gap:10px;font-size:10px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.bottom{padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:44px;font-size:11px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.live{font:10px "DM Mono",monospace;color:var(--green);border:1px solid #69e0b155;background:#69e0b112;border-radius:6px;padding:4px 7px}.ticker{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c5d5e8;flex:1}.ticker.bad{color:#ffb3c0}.ticker.good{color:#b8f5dc}.ticker.warn{color:#ffe0a8}
+.bottom button{font-size:11px;color:var(--cyan);background:none;border:0;font-weight:800;padding:6px}
+.btn-primary{background:linear-gradient(100deg,#087eaa,#315fba);color:white;border:1px solid #72dff077;padding:12px 15px;border-radius:10px;font-weight:800;letter-spacing:.03em}.btn-primary:hover{filter:brightness(1.15)}
+.btn-quiet{background:#14263b;border:1px solid var(--line);padding:9px 12px;border-radius:9px;font-size:11px;font-weight:800}
+.overlay{position:fixed;inset:0;background:#020711e8;backdrop-filter:blur(10px);z-index:30;display:grid;place-items:center;padding:16px;overflow:auto}
+.dialog{width:min(600px,100%);background:linear-gradient(145deg,#13253c,#091321);border:1px solid #5ccce655;border-radius:20px;padding:24px;box-shadow:0 30px 100px #000b;animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
+.dialog h2{font-size:26px;margin:8px 0;line-height:1.15}.dialog p{color:#a9bdd3;font-size:13px;line-height:1.65}
+.field{width:100%;background:#07111e;border:1px solid #45617d;border-radius:10px;color:white;padding:12px;margin:6px 0 14px;outline:none;font-size:16px}.field:focus{border-color:var(--cyan)}
+.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}.difficulty button{padding:10px 6px;background:#0a1727;border:1px solid var(--line);border-radius:10px;font-size:11px;font-weight:800;display:flex;flex-direction:column;gap:3px;align-items:center}.difficulty button small{font-weight:500;font-size:9.5px;color:var(--muted)}.difficulty button.active{border-color:var(--amber);color:var(--amber);background:#ffc66d12}
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}.howto div{background:#08131f;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;color:#a9bdd3;line-height:1.45}.howto b{display:block;color:var(--text);font-size:12px;margin-bottom:3px}
+.row-btns{display:flex;gap:8px;margin-top:9px}.row-btns>*{flex:1}
+.modal-wide{width:min(900px,100%);max-height:90vh;display:flex;flex-direction:column}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tech-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:auto;padding:2px}
+.tech-col h4{margin:0 0 8px;font:700 11px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.tech{position:relative;width:100%;background:#0a1727;border:1px solid var(--line);border-radius:12px;padding:11px;text-align:left;margin-bottom:16px;transition:.15s}
+.tech:not(:last-child):after{content:"";position:absolute;left:50%;bottom:-17px;width:2px;height:16px;background:var(--line)}
+.tech.owned{border-color:#69e0b188;background:#0d2a25}.tech.owned:after{background:#69e0b188}.tech.avail{border-color:#50d9ef88}.tech.avail:hover{background:#0e2238;transform:translateY(-1px)}.tech.locked{opacity:.42}.tech:disabled{cursor:default}
+.tech strong{font-size:12.5px;display:block}.tech p{font-size:10.5px;margin:5px 0 6px;color:var(--muted);line-height:1.4}.tech span{font:11px "DM Mono",monospace;color:var(--amber)}.tech.owned span{color:var(--green)}.tech i{font-style:normal;position:absolute;top:9px;right:10px;font:9px "DM Mono",monospace;color:#6f8aa6}
+.event-card{width:min(520px,100%)}.event-ico{font-size:40px;line-height:1}.choices{display:grid;gap:9px;margin-top:16px}.choice{text-align:left;background:#0a1727;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.choice:hover:not(:disabled){border-color:#50d9efaa;background:#0e2238}.choice:disabled{opacity:.4;cursor:not-allowed}.choice b{display:block;font-size:13px}.choice small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:40;background:#132b42;border:1px solid #50d9ef77;border-radius:10px;padding:10px 15px;font-size:12px;box-shadow:var(--shadow);animation:toastin .25s ease;max-width:90vw;text-align:center}.toast.ach{border-color:#ffc66d;background:#2b220d;color:#ffe3a8}@keyframes toastin{from{opacity:0;translate:0 8px}}
+.coach{position:absolute;left:12px;bottom:92px;z-index:4;width:min(300px,calc(100% - 24px));background:#0d2236f2;border:1px solid #50d9ef77;border-radius:12px;padding:11px 30px 11px 12px;font-size:11.5px;line-height:1.5;color:#cfe6f7;box-shadow:var(--shadow);animation:pop .3s ease}.coach b{display:block;font:700 9px "DM Mono",monospace;letter-spacing:.16em;color:var(--cyan);margin-bottom:4px}.coach button{position:absolute;top:6px;right:6px;background:none;border:0;color:var(--muted);font-size:14px;padding:4px 7px}
+.banner{position:absolute;left:0;right:0;top:42%;z-index:4;text-align:center;pointer-events:none;animation:banner 2.8s ease forwards}.banner div{display:inline-block;padding:12px 26px;background:linear-gradient(90deg,transparent,#06101cf0 15%,#06101cf0 85%,transparent);font:800 clamp(16px,2.6vw,26px) Manrope;letter-spacing:.12em}.banner small{display:block;font:500 11px "DM Mono",monospace;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+@keyframes banner{0%{opacity:0;transform:scaleX(.6)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.tip{position:fixed;z-index:25;pointer-events:none;background:#0a1828f0;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11px;box-shadow:var(--shadow);white-space:nowrap}.tip b{display:block;font-size:12px}
+.end{text-align:center}.rank{font:800 86px/1 Manrope;margin:6px 0;background:linear-gradient(180deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px #50d9ef55)}.rank.D{background:linear-gradient(180deg,#fff,var(--red));-webkit-background-clip:text;background-clip:text}
+.end h2{font-size:24px}.end-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.end-stats .mini{text-align:left}
+.ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;text-align:left}.ach{display:flex;gap:9px;align-items:center;padding:8px 10px;border-radius:10px;background:#08131f;border:1px solid var(--line);font-size:11px}.ach.got{border-color:#ffc66d77;background:#231c0b}.ach .ai{font-size:18px;filter:grayscale(1);opacity:.4}.ach.got .ai{filter:none;opacity:1}.ach b{display:block;font-size:12px}.ach span{color:var(--muted)}.ach.new{box-shadow:0 0 0 1px var(--amber),0 0 16px #ffc66d44}
+.log-item{padding:5px 0;border-bottom:1px dashed #1e324a}.log-item.bad{color:#ffb3c0}.log-item.good{color:#b8f5dc}.log-item.warn{color:#ffe0a8}
+.kbd{display:inline-block;font:10px "DM Mono",monospace;border:1px solid #35516e;border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:#b9cce0;margin:0 1px}
+.shake{animation:shake .35s}@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
+.flash-red{animation:flashr .5s}@keyframes flashr{30%{box-shadow:0 0 0 2px var(--red),0 0 60px #ff667d66 inset}}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-row:span 2}.map-panel{min-height:62vh}}
+@media(max-width:640px){.app{padding:8px;gap:8px}.topbar{padding:10px}.stats{width:100%;justify-content:space-between;gap:8px}.bar-stat{width:calc(50% - 6px);min-width:0}.side{grid-template-columns:1fr}.side .panel:first-child{grid-row:auto}.map-panel{min-height:66vh}.map-legend{display:none}.ab{width:62px;min-width:62px;height:60px}.ab-name{font-size:9px}.howto,.end-stats{grid-template-columns:1fr}.tech-grid{grid-template-columns:1fr}.ach-list{grid-template-columns:1fr}.dialog{padding:18px}.brand h1{font-size:15px}.coach{bottom:86px;font-size:11px}.zoom-ctl{top:52px}.map-hint{font-size:10px;max-width:calc(100% - 24px)}.panel-head p{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">⌁</div><div><div class="eyebrow">Centrum operacyjne · 2089</div><h1>SYGNAL <span class="muted">/ <span id="opName">GLOBALNY KRYZYS</span></span></h1></div></div>
+  <div class="stats">
+    <div class="stat"><small>Dzień</small><strong id="day">00</strong></div>
+    <div class="stat"><small>Punkty analizy</small><strong class="cyan"><span id="points">10</span><em id="income">+0/d</em></strong></div>
+    <div class="stat"><small>Ogniska</small><strong class="amber" id="active">0</strong></div>
+    <div class="bar-stat"><div class="bar-head"><span>Integralność sieci</span><b id="integText">100%</b></div><div class="track"><div class="fill integ" id="integ"></div></div></div>
+    <div class="bar-stat"><div class="bar-head"><span id="resLabel">Kontrprotokół</span><b id="resText">0%</b></div><div class="track"><div class="fill" id="res"></div></div></div>
+  </div>
+  <div class="controls"><button id="pause" title="Pauza [Spacja]">Ⅱ</button><button data-speed="1" class="active" title="[1]">1×</button><button data-speed="2" title="[2]">2×</button><button data-speed="4" title="[3]">4×</button><button id="mute" title="Dźwięk [M]">♪</button></div>
+</header>
+
+<main class="main">
+<section class="panel map-panel" id="mapPanel">
+  <div class="panel-head"><div><h2>Globalna mapa sieci</h2><p>Kółko / szczypanie: zoom · przeciągnij: przesuń · klik: wybierz węzeł</p></div><span class="eyebrow" id="status">OCZEKIWANIE</span></div>
+  <div class="map-wrap" id="mapWrap">
+    <canvas id="map" aria-label="Interaktywna mapa globalnej sieci"></canvas>
+    <div class="map-hint" id="hint">Uruchom symulację</div>
+    <div class="pause-badge hidden" id="pauseBadge">PAUZA</div>
+    <div class="map-legend"><span><i class="key" style="background:#50d9ef"></i>Stabilny</span><span><i class="key" style="background:#ffc66d"></i>Zakłócony</span><span><i class="key" style="background:#ff667d"></i>Krytyczny</span><span><i class="key" style="background:#b0203f"></i>Upadły</span><span><i class="key" style="background:#69e0b1"></i>Odporny</span></div>
+    <div class="zoom-ctl"><button id="zin" title="Przybliż">+</button><button id="zout" title="Oddal">−</button><button id="zreset" title="Reset widoku">⌂</button></div>
+    <div class="abilities" id="abilities"></div>
+    <div id="coach" class="coach hidden"><b>WSKAZÓWKA</b><span id="coachText"></span><button id="coachClose" aria-label="Zamknij">✕</button></div>
+    <div id="bannerHost"></div>
+  </div>
+</section>
+<aside class="side">
+  <section class="panel" id="nodePanel">
+    <h3>Podgląd węzła <span id="nodeChip"></span></h3>
+    <div class="region-name" id="nodeName">Brak wyboru</div><div class="region-sub" id="nodeDesc">Wybierz punkt na mapie.</div>
+    <div class="mini-grid">
+      <div class="mini"><small>Urządzenia</small><strong id="nodePop">—</strong></div>
+      <div class="mini"><small>Obciążenie</small><strong class="amber" id="nodeInf">—</strong></div>
+      <div class="mini"><small>Infrastruktura</small><strong class="cyan" id="nodeInfra">—</strong></div>
+      <div class="mini"><small>Połączenia</small><strong id="nodeLink">—</strong></div>
+    </div>
+    <div class="node-actions" id="nodeActions">
+      <button class="act" id="actStab"><b>Stabilizacja <span class="k">S</span></b><small id="cStab">4 pkt</small></button>
+      <button class="act" id="actFw"><b>Zapora <span class="k">F</span></b><small id="cFw">6 pkt</small></button>
+      <button class="act" id="actLab"><b>Laboratorium <span class="k">L</span></b><small id="cLab">10 pkt</small></button>
+      <button class="act" id="actQ"><b id="qLabel">Kwarantanna <span class="k">K</span></b><small>0,4 pkt/dzień</small></button>
+      <button class="act wide danger hidden" id="actRestart"><b>Twardy restart węzła</b><small>12 pkt · przywraca upadły węzeł do 70%</small></button>
+    </div>
+  </section>
+  <section class="panel">
+    <h3>Zagrożenie <span class="chip red" id="threat">NISKIE</span></h3>
+    <div class="strain" id="strain">—</div>
+    <div class="bar-head"><span>Ewolucja anomalii</span><b id="evoText">0%</b></div><div class="track"><div class="fill crit" id="evo"></div></div>
+    <div class="traits" id="traits"><span class="trait none">Brak mutacji</span></div>
+  </section>
+  <section class="panel">
+    <h3>Telemetria <span class="muted mono" style="font-size:10px;letter-spacing:0" id="telemetryDay"></span></h3>
+    <canvas id="spark"></canvas>
+    <div class="spark-legend"><span><i class="key" style="background:#69e0b1"></i>Integralność</span><span><i class="key" style="background:#ff667d"></i>Ogniska</span><span><i class="key" style="background:#609cff"></i>Kontrprotokół</span></div>
+  </section>
+</aside>
+</main>
+<footer class="bottom"><span class="live">● LIVE</span><div class="ticker" id="ticker">Centrum operacyjne gotowe. Oczekiwanie na rozpoczęcie symulacji.</div><button id="helpBtn">SKRÓTY ?</button><button id="logBtn">DZIENNIK ↗</button></footer>
+</div>
+
+<div class="overlay" id="startScreen">
+ <div class="dialog">
+  <div class="eyebrow">Ćwiczenie strategiczne · tryb symulacji</div>
+  <h2>Przejmij kontrolę<br><span class="cyan">nad globalną siecią.</span></h2>
+  <p>Nieznana anomalia cyfrowa zakłóca fikcyjną infrastrukturę świata. Stabilizuj węzły, buduj zapory i laboratoria, opracuj <b class="cyan">Kontrprotokół</b> i wdroż go, zanim integralność sieci spadnie poniżej 25%.</p>
+  <div class="howto">
+    <div><b>1 · Powstrzymaj</b>Stabilizuj zakłócone węzły, zanim osiągną 100% i upadną.</div>
+    <div><b>2 · Badaj</b>Laboratoria, analizy i próbki budują Kontrprotokół.</div>
+    <div><b>3 · Wdróż</b>Przy 100% protokół czyści sieć — także rdzeń ◆.</div>
+  </div>
+  <label class="muted" for="codename" style="font-size:11px">Nazwa operacji</label><input id="codename" class="field" maxlength="22" value="PROTOKÓŁ LATARNIA" autocomplete="off">
+  <div class="muted" style="font-size:11px">Poziom trudności</div>
+  <div class="difficulty"><button data-diff="easy">SPOKOJNY<small>wolna anomalia</small></button><button data-diff="normal" class="active">STANDARD<small>zbalansowany</small></button><button data-diff="hard">KRYZYSOWY<small>×1,6 punktów</small></button></div>
+  <button class="btn-primary" style="width:100%" id="startBtn">ROZPOCZNIJ SYMULACJĘ →</button>
+  <div class="row-btns"><button id="loadBtn" class="btn-quiet hidden">KONTYNUUJ ZAPIS</button><button id="achBtn" class="btn-quiet">OSIĄGNIĘCIA <span id="achCount"></span></button></div>
+  <p class="muted" style="font-size:11px;margin:10px 0 0;text-align:center" id="bestLine"></p>
+ </div>
+</div>
+
+<div class="overlay hidden" id="techModal">
+ <div class="dialog modal-wide">
+  <div class="modal-head"><div><div class="eyebrow">Laboratorium technologii · gra wstrzymana</div><h2 style="font-size:21px;margin:4px 0">Rozwój centrum</h2></div><div style="display:flex;gap:10px;align-items:center"><span class="mono cyan" id="techPts"></span><button class="btn-quiet" data-close>ZAMKNIJ ✕</button></div></div>
+  <div class="tech-grid" id="techGrid"></div>
+ </div>
+</div>
+<div class="overlay hidden" id="eventModal"><div class="dialog event-card"><div class="event-ico" id="evIco">⚠</div><div class="eyebrow" style="margin-top:10px">Zdarzenie operacyjne · dzień <span id="evDay"></span></div><h2 id="evTitle"></h2><p id="evText"></p><div class="choices" id="evChoices"></div></div></div>
+<div class="overlay hidden" id="logModal"><div class="dialog modal-wide"><div class="modal-head"><div><div class="eyebrow">Rejestr zdarzeń</div><h2 style="font-size:21px;margin:4px 0">Dziennik operacyjny</h2></div><button class="btn-quiet" data-close>ZAMKNIJ ✕</button></div><div id="logList" style="overflow:auto;max-height:60vh;font-size:12px;line-height:1.6;color:#b9cce0"></div></div></div>
+<div class="overlay hidden" id="helpModal"><div class="dialog"><div class="modal-head"><div><div class="eyebrow">Sterowanie</div><h2 style="font-size:21px;margin:4px 0">Skróty klawiszowe</h2></div><button class="btn-quiet" data-close>ZAMKNIJ ✕</button></div>
+<p><span class="kbd">Spacja</span> pauza · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> prędkość · <span class="kbd">M</span> dźwięk<br><span class="kbd">A</span> analiza · <span class="kbd">Q</span> EMP · <span class="kbd">W</span> skan · <span class="kbd">E</span> overclock · <span class="kbd">R</span> blokada · <span class="kbd">T</span> technologie<br><span class="kbd">S</span> stabilizacja · <span class="kbd">F</span> zapora · <span class="kbd">L</span> laboratorium · <span class="kbd">K</span> kwarantanna · <span class="kbd">Tab</span> następne ognisko<br><span class="kbd">Esc</span> zamknij okno / odznacz · <span class="kbd">Ctrl</span>+<span class="kbd">S</span> zapis</p>
+<p><b class="cyan">Mechanika:</b> węzeł, który osiągnie 100% obciążenia, <b class="red">upada</b> — zaraża agresywniej i nie produkuje punktów. Rdzeń anomalii ◆ można zbić najwyżej do 32% — oczyści go dopiero Kontrprotokół. Oczyszczone węzły są odporne przez 30 dni. Klikaj paczki danych (niebieskie) i próbki (czerwone) — szybkie zbieranie daje combo.</p></div></div>
+<div class="overlay hidden" id="achModal"><div class="dialog modal-wide"><div class="modal-head"><div><div class="eyebrow">Archiwum centrum</div><h2 style="font-size:21px;margin:4px 0">Osiągnięcia</h2></div><button class="btn-quiet" data-close>ZAMKNIJ ✕</button></div><div class="ach-list" id="achList" style="overflow:auto"></div></div></div>
+<div class="overlay hidden" id="endScreen"><div class="dialog end"><div class="eyebrow" id="endEyebrow">Raport końcowy</div><div class="rank" id="endRank">S</div><h2 id="endTitle">Operacja zakończona</h2><p id="endDesc"></p>
+<div class="end-stats"><div class="mini"><small>Wynik</small><strong class="cyan" id="endScore">0</strong></div><div class="mini"><small>Czas operacji</small><strong id="endDays">0 dni</strong></div><div class="mini"><small>Najniższa integralność</small><strong class="green" id="endInteg">0%</strong></div><div class="mini"><small>Oczyszczone węzły</small><strong id="endClean">0</strong></div><div class="mini"><small>Upadłe węzły</small><strong class="red" id="endFallen">0</strong></div><div class="mini"><small>Paczki / max combo</small><strong class="amber" id="endBubbles">0</strong></div></div>
+<div id="endAch"></div><button class="btn-primary" id="againBtn" style="width:100%">NOWA SYMULACJA</button></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="tip" class="tip hidden"></div>
+
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id);
+const W=1000,H=500,RS=2,TAU=Math.PI*2;
+const rnd=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.floor(rnd()*a.length)];
+const proj=(lon,lat)=>[(lon+180)/360*W,(90-lat)/180*H];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=n=>Math.floor(n).toLocaleString('pl-PL'),f1=n=>(Math.round(n*10)/10).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+/* ================= AUDIO (Web Audio API, procedural) ================= */
+const SND={ctx:null,master:null,muted:store.get('sygnal-mute',false),
+ init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return}
+  try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.master=this.ctx.createGain();this.master.gain.value=this.muted?0:.55;
+   const comp=this.ctx.createDynamicsCompressor();this.master.connect(comp);comp.connect(this.ctx.destination);this.ambient();}catch(e){this.ctx=null}},
+ ambient(){const c=this.ctx,g=c.createGain(),f=c.createBiquadFilter();g.gain.value=.028;f.type='lowpass';f.frequency.value=240;f.Q.value=5;
+  [55,55.35,82.4,110.2].forEach(fr=>{const o=c.createOscillator();o.type=fr>100?'triangle':'sawtooth';o.frequency.value=fr;o.connect(f);o.start()});
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.06;lg.gain.value=130;l.connect(lg);lg.connect(f.frequency);l.start();f.connect(g);g.connect(this.master);this.amb=g},
+ tension(x){if(this.amb&&this.ctx)this.amb.gain.setTargetAtTime(.022+x*.05,this.ctx.currentTime,1.5)},
+ tone(fr,dur,type='sine',vol=.2,delay=0,slide=0){if(!this.ctx||this.muted)return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,fr*slide),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05)},
+ noise(dur,vol=.15,freq=1200,delay=0){if(!this.ctx||this.muted)return;const c=this.ctx,t=c.currentTime+delay,len=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*(1-i/len);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(this.master);s.start(t)},
+ sfx(n){if(!this.ctx||this.muted)return;const T=(...a)=>this.tone(...a);switch(n){
+  case'click':T(720,.05,'square',.035);break;
+  case'select':T(880,.07,'sine',.07);T(1320,.06,'sine',.045,.04);break;
+  case'pop':T(520,.13,'sine',.14,0,2.3);T(1040,.1,'triangle',.05,.05);break;
+  case'combo':[660,880,1100,1320].forEach((f,i)=>T(f,.09,'triangle',.06,i*.04));break;
+  case'good':[523,659,784].forEach((f,i)=>T(f,.2,'triangle',.09,i*.07));break;
+  case'stab':T(300,.18,'sine',.1,0,2.2);this.noise(.15,.05,3000);break;
+  case'build':T(200,.08,'square',.05);T(400,.08,'square',.05,.07);T(800,.12,'triangle',.07,.14);break;
+  case'alert':T(440,.14,'square',.05);T(330,.2,'square',.05,.15);break;
+  case'infect':T(240,.16,'sawtooth',.05,0,.6);break;
+  case'block':T(1250,.05,'square',.045);T(1600,.07,'square',.045,.05);break;
+  case'fall':T(170,.6,'sawtooth',.11,0,.35);this.noise(.5,.18,380);break;
+  case'emp':T(70,.9,'sine',.35,0,.35);this.noise(.7,.22,700);T(1800,.3,'sine',.04,0,.2);break;
+  case'scan':for(let i=0;i<6;i++)T(900+i*160,.06,'sine',.05,i*.06);break;
+  case'tech':[392,523,659,784,1046].forEach((f,i)=>T(f,.16,'triangle',.07,i*.06));break;
+  case'event':T(587,.25,'triangle',.08);T(784,.35,'triangle',.07,.18);break;
+  case'trait':T(110,.5,'sawtooth',.09,0,1.5);T(116,.5,'sawtooth',.07,.05,1.4);break;
+  case'win':[523,659,784,1046,1318].forEach((f,i)=>T(f,.5,'triangle',.08,i*.12));break;
+  case'lose':[392,330,262,196].forEach((f,i)=>T(f,.55,'sawtooth',.07,i*.2));break;
+  case'deny':T(160,.12,'square',.05);break;
+ }},
+ setMuted(m){this.muted=m;store.set('sygnal-mute',m);if(this.master&&this.ctx)this.master.gain.setTargetAtTime(m?0:.55,this.ctx.currentTime,.05)}
+};
+
+/* ================= WORLD ================= */
+const CONT=[
+[[-9,37],[-9,43],[-2,43.5],[-1.5,46],[-4.5,48],[-1.5,49],[2,51],[4.5,52],[8,54],[8.5,57],[10.5,57.5],[10.5,54.5],[14,54],[19,54.5],[21,57],[24,57.5],[23,59.5],[28,60],[23.5,60.5],[21.5,61],[21.5,63],[25,65],[22,66],[18,63],[17,61],[19,60],[16,57],[12.5,56],[11,58.5],[8,58],[5.5,58.5],[5,62],[10,64],[14,67],[18,69.5],[24,71],[31,70],[37,69],[42,67],[41,66],[44,66.5],[53,68],[60,69],[68,69],[73,72.5],[80,73],[87,75],[100,77],[113,74],[128,72],[140,72],[150,71],[160,70],[170,70],[180,69],[180,65],[177,62],[170,60],[163,60],[162,56],[156,51],[156,57],[160,61],[155,60],[150,59],[142,59],[137,55],[141,53],[140,48],[136,44],[131,43],[129,41],[129,35.5],[126.5,34.5],[126,37.5],[125,39.5],[121.5,39],[122,40.5],[118,39],[119,37],[122.5,37],[120,34.5],[122,30],[121,28],[117,24],[110,21],[108,21.5],[106,19],[109,12],[105,9],[103,10],[101,13],[100,12],[102,6],[104,1.5],[101,3],[98.5,8],[98,13],[97.5,16.5],[94,17],[94,19.5],[92,21],[90,22],[87,21.5],[85,19.5],[80,15.5],[80,10],[77.5,8],[76,10],[74,15],[73,19],[72.5,21.5],[69,22.5],[67,24.5],[62,25],[57,25.5],[56.5,27],[52,27.5],[50,30],[48,30],[50.5,26],[51.5,24],[54.5,24],[56,26],[57,23.5],[59.5,22.5],[57,19],[55,17],[52,16],[45,13],[43,13],[42.5,15],[39,21],[36.5,26],[34.5,28],[34,31],[35.5,33.5],[36,36],[32,36.5],[28,36.7],[26.5,39.5],[29,41],[28,41.5],[29,45],[31,46.5],[33,45],[34.5,44.5],[36.5,45.3],[38,47],[39.5,47],[38,45],[40,43.5],[41.5,41.5],[38,41],[32,41.5],[30,41],[26.5,40.5],[24,41],[23,40],[24,38],[22,36.5],[21,38.5],[19.5,40],[19.5,42],[16,43.5],[13.5,45.5],[12.5,44],[16,41.5],[18.5,40],[16,38],[15.5,40],[12,42],[10.5,43.5],[8.5,44.3],[6,43],[3,43],[3,41.5],[0.5,40.5],[-0.5,38.5],[-2,36.7],[-5.5,36],[-9,37]],
+[[-17,21],[-16,28],[-13,28],[-9.5,30],[-9,33],[-6,35.8],[-2,35],[3,36.8],[10,37.3],[11,33.5],[15,32],[20,30.5],[20,32.5],[25,32],[29,31],[32,31.2],[33,29],[35,24],[37,21],[38.5,18],[40,15.5],[43,12.5],[44,10.5],[51,12],[51,10.5],[48,5],[43,-1],[40,-3],[39,-7],[40.5,-11],[40.5,-15],[35,-20],[35.5,-24],[32.5,-26],[32,-29],[29,-32.5],[26,-34],[22,-34],[18.5,-34.3],[18,-31],[15,-27],[14.5,-22],[11.8,-17],[13.5,-12],[13,-8.5],[12,-5],[9,-1],[9.5,3.5],[8.5,4.5],[5,6],[1,6],[-3,5],[-7.5,4.5],[-11,7],[-13,9],[-15,11],[-16.5,13.5],[-17.5,15],[-16,19],[-17,21]],
+[[43.5,-25],[47,-25],[49.5,-16],[50.5,-15.5],[49,-12],[46,-16],[44,-17],[43.5,-25]],
+[[-168,65.5],[-165,68.5],[-156,71.2],[-145,70],[-137,69],[-128,70.5],[-115,68.5],[-108,68],[-98,68],[-95,71.5],[-90,69],[-85,69.5],[-82,66],[-87,64],[-93,61],[-95,58.7],[-92,57],[-85,55.2],[-82,52.5],[-79,51.5],[-78.5,55],[-77,58.5],[-78,62],[-73,62],[-69,58.8],[-64.5,60.3],[-61.5,56],[-56,52],[-59,48],[-65,48.8],[-64.5,46],[-61,45.5],[-66,44],[-70.5,41.5],[-74,40.5],[-76,38],[-76,35],[-81,31.5],[-80,27],[-80.5,25.2],[-82,26.5],[-83,29.5],[-85.5,30],[-89.5,30.2],[-94,29.5],[-97.3,27.5],[-97.5,22],[-96,19],[-94.5,18.2],[-91,18.6],[-90.5,21],[-87,21.5],[-88,18],[-88.5,16],[-84,15.8],[-83.5,11],[-81.5,9],[-79,9.5],[-77.5,8.5],[-79,7.3],[-80.5,7.3],[-82.5,8.2],[-86,11],[-87.5,13],[-92,14.5],[-96,15.7],[-101,17.3],[-105.5,20],[-105.3,22],[-109,25.5],[-112,29],[-113,31.3],[-114.7,30],[-112.8,27],[-110,23],[-111.5,25],[-114.5,28.5],[-115,30.5],[-117.2,32.5],[-120.5,34.5],[-122.5,37.5],[-124,40],[-124.5,43],[-124,46.5],[-124.7,48.4],[-123,49],[-127.5,51],[-130,54.5],[-133.5,57.5],[-137.5,59],[-142,60],[-147,60.5],[-152,59],[-154,57.5],[-158,56.5],[-162,55.3],[-157,58.5],[-162,58.7],[-164.5,60.5],[-165.5,62.3],[-164,63.3],[-161,64.5],[-166.5,64.6],[-168,65.5]],
+[[-80,73.5],[-68,70.5],[-61.5,66.5],[-66,62],[-75,64.5],[-82,69],[-90,72],[-80,73.5]],
+[[-120,72],[-100,73],[-95,76],[-80,77],[-75,80],[-62,82],[-90,82.5],[-115,77],[-125,74],[-120,72]],
+[[-73,78],[-60,82],[-30,83.5],[-18,80],[-20,75],[-22,70],[-32,68],[-40,65],[-43,60],[-48,61],[-52,65],[-54,69],[-56,73],[-66,76],[-73,78]],
+[[-24,64],[-22,66.3],[-15,66.5],[-13.5,65],[-18,63.4],[-24,64]],
+[[-85,22],[-81,23.2],[-74,20],[-78,20.5],[-85,22]],
+[[-77.5,8.5],[-76,9.5],[-72,12],[-68,10.5],[-62,10.7],[-60,8.5],[-57,6],[-52,5],[-50,1.5],[-48,-1],[-44,-2.5],[-38,-4],[-35,-7],[-35,-9],[-37,-12],[-39,-14],[-39,-18],[-40.5,-21.5],[-44,-23],[-48,-26],[-48.5,-28.5],[-52.5,-33],[-58,-34.5],[-57,-36],[-57.5,-38.5],[-62,-39],[-62.5,-41],[-65,-42],[-63.5,-42.8],[-65.5,-45],[-67.5,-46.5],[-66,-48],[-69,-50.5],[-68.5,-52.5],[-71,-54],[-74.5,-52.5],[-75.5,-47],[-74,-43],[-73.5,-37],[-71.5,-32],[-71.3,-28],[-70.5,-23],[-70.2,-18.5],[-75,-15.5],[-77,-12],[-79.5,-7.5],[-81.2,-5.8],[-80.5,-3],[-80,0],[-79,1.5],[-77,4],[-77.4,7],[-77.5,8.5]],
+[[-5.7,50],[1.4,51.2],[1.7,52.7],[0,53.5],[-1.6,55.6],[-2,57.5],[-3.2,58.6],[-5,58.6],[-6.2,57.5],[-5.5,56],[-4.8,54.8],[-3,54],[-4.5,53.2],[-3,51.5],[-5.7,50]],
+[[-10,51.6],[-6,52.2],[-6,54],[-7.5,55.3],[-10,54.2],[-10,51.6]],
+[[130,31],[131.5,33.5],[135,33.5],[137,34.5],[140,35],[141,38.5],[141.5,40.5],[140,41.5],[141,41.8],[143.5,42],[145.5,43.3],[142,45.5],[140.5,43],[139.8,40],[138.5,37.8],[136.5,37],[133,35.5],[131,34.5],[130,33.5],[130,31]],
+[[79.8,6],[81.8,7],[81,9.5],[79.8,8],[79.8,6]],
+[[120,18.5],[122.3,18.5],[122,14],[124,12.5],[126.3,8],[125.5,6],[122,7],[123.5,10],[121,13],[120,15],[120,18.5]],
+[[95.3,5.6],[98,4],[104,-1],[106,-5.8],[104.5,-5.8],[101,-2],[95.3,5.6]],
+[[105.2,-6.8],[108,-6.3],[112,-6.8],[114.5,-7.7],[110,-8.2],[105.2,-6.8]],
+[[109,1.5],[110,-1.5],[111,-3],[114.5,-4],[116.5,-2],[117.5,1],[119,5],[117,7],[115.5,5],[113,3],[110,1.8],[109,1.5]],
+[[119.5,-5.5],[121,-1],[124.5,1],[121.5,-1.5],[123,-4.5],[121,-3.5],[119.5,-5.5]],
+[[131,-1],[134,-1],[138,-1.5],[141,-2.6],[145,-4.5],[147.5,-6],[150,-10.5],[147,-8],[143.5,-9],[141,-9.1],[138,-8.2],[137.5,-5],[134,-4],[131.5,-3],[131,-1]],
+[[113.5,-22],[113.5,-26],[115,-34.3],[118,-35],[123.5,-33.9],[126,-32.3],[131,-31.5],[134,-32.8],[136,-34.8],[138,-35.6],[139.5,-37.5],[141.5,-38.4],[146,-39],[150,-37.5],[151.5,-33],[153.3,-29],[153,-25],[150.5,-22.5],[148.5,-20],[146.3,-19],[145.3,-15],[143.5,-14],[142.5,-10.7],[141.5,-13],[141.5,-16.5],[139.5,-17.5],[136.5,-15.5],[136.8,-12.3],[132.5,-11.5],[130,-13],[129.5,-15],[127,-14],[125.5,-14.5],[123,-17],[121,-19.5],[117,-20.6],[113.5,-22]],
+[[144.6,-40.7],[148.3,-40.9],[147.6,-43.2],[146,-43.6],[144.6,-40.7]],
+[[172.7,-34.4],[175,-36.8],[178.5,-37.7],[177,-39.5],[175.2,-41.6],[173,-41],[174.3,-41.7],[172.7,-43.4],[171.2,-44.5],[169,-46.6],[166.5,-46],[168.3,-44],[170.5,-42.8],[172.5,-40.6],[174.6,-39],[174.3,-37],[172.7,-34.4]],
+[[11,78],[17,76.7],[25,77.5],[20,80],[12,79.7],[11,78]],
+[[52,71.5],[55,73],[60,76],[67,77],[58,75],[54,73.5],[52,71.5]],
+[[-180,-71],[-120,-73],[-60,-64],[-55,-66],[-20,-71],[40,-68],[100,-65],[160,-70],[180,-71],[180,-86],[-180,-86]]
+];
+const NODES=[
+{id:'ca',name:'Kanada',short:'KANADA',ll:[-102,57],pop:65,desc:'Północny węzeł zapasowy'},
+{id:'na',name:'Ameryka Północna',short:'AM. PŁN.',ll:[-96,39],pop:420,desc:'Węzeł transatlantycki'},
+{id:'mx',name:'Ameryka Środkowa',short:'AM. ŚR.',ll:[-99,19],pop:90,desc:'Łącznik regionalny'},
+{id:'sa',name:'Ameryka Południowa',short:'AM. PŁD.',ll:[-60,-10],pop:210,desc:'Regionalne centrum danych'},
+{id:'br',name:'Stacja Atlantycka',short:'ATLANTYK',ll:[-28,-30],pop:35,desc:'Przekaźnik kabli oceanicznych'},
+{id:'eu',name:'Europa Zachodnia',short:'EUROPA Z.',ll:[1,46],pop:380,desc:'Gęsta sieć połączeń'},
+{id:'sc',name:'Europa Północna',short:'PÓŁNOC',ll:[17,63],pop:95,desc:'Infrastruktura północna'},
+{id:'pl',name:'Europa Środkowa',short:'EUROPA ŚR.',ll:[24,50],pop:160,desc:'Węzeł kontynentalny'},
+{id:'ru',name:'Euroazja Północna',short:'EUROAZJA',ll:[86,61],pop:170,desc:'Rozległy węzeł szkieletowy'},
+{id:'kz',name:'Azja Centralna',short:'AZJA CENTR.',ll:[66,44],pop:80,desc:'Lądowy korytarz danych'},
+{id:'me',name:'Bliski Wschód',short:'BL. WSCHÓD',ll:[45,27],pop:130,desc:'Węzeł tranzytowy'},
+{id:'af',name:'Afryka',short:'AFRYKA',ll:[18,6],pop:190,desc:'Sieć regionalna'},
+{id:'za',name:'Afryka Południowa',short:'AFRYKA PŁD.',ll:[25,-27],pop:70,desc:'Południowy hub kablowy'},
+{id:'in',name:'Azja Południowa',short:'AZJA PŁD.',ll:[78,21],pop:450,desc:'Duże centrum regionalne'},
+{id:'cn',name:'Azja Wschodnia',short:'AZJA WSCH.',ll:[110,33],pop:500,desc:'Główne centrum danych'},
+{id:'jp',name:'Japonia',short:'JAPONIA',ll:[139,37],pop:115,desc:'Wysoka redundancja'},
+{id:'se',name:'Azja Południowo-Wschodnia',short:'AZJA PŁD-WSCH.',ll:[108,3],pop:240,desc:'Sieć wyspiarska'},
+{id:'au',name:'Oceania',short:'OCEANIA',ll:[134,-25],pop:45,desc:'Odległy węzeł końcowy'}
+];
+NODES.forEach((d,i)=>{const[x,y]=proj(...d.ll);d.x=x;d.y=y;d.i=i;d.r=6+Math.sqrt(d.pop)*.33;d.nb=[]});
+const ND=Object.fromEntries(NODES.map(d=>[d.id,d]));
+const EDGES=[['na','eu'],['na','jp'],['na','sa'],['na','ca'],['na','mx'],['eu','pl'],['eu','sc'],['eu','af'],['pl','ru'],['pl','me'],['sc','ru'],['ru','cn'],['me','in'],['af','me'],['sa','af'],['mx','sa'],['cn','jp'],['cn','in'],['cn','se'],['in','se'],['se','au'],['jp','au'],['br','sa'],['br','af'],['ca','sc'],['kz','ru'],['kz','me'],['kz','cn'],['za','af'],['za','br'],['za','au'],['eu','me']].map(([a,b],i)=>{ND[a].nb.push([b,i]);ND[b].nb.push([a,i]);return{a,b,i}});
+function curve(a,b){const A=ND[a],B=ND[b];let bx=B.x;if(Math.abs(bx-A.x)>W/2)bx+=bx>A.x?-W:W;const mx=(A.x+bx)/2,my=(A.y+B.y)/2,len=Math.hypot(bx-A.x,B.y-A.y);return{ax:A.x,ay:A.y,cx:mx,cy:my-len*.16,bx,by:B.y,wrap:bx!==B.x}}
+function qpt(c,t){const u=1-t;let x=u*u*c.ax+2*u*t*c.cx+t*t*c.bx,y=u*u*c.ay+2*u*t*c.cy+t*t*c.by;x=((x%W)+W)%W;return[x,y]}
+
+const TRAITS=[
+{id:'replic',name:'Replikacja',icon:'⧉',desc:'Ekspansja do sąsiednich węzłów +35%.'},
+{id:'armor',name:'Pancerz',icon:'⬢',desc:'Obciążenie węzłów rośnie o 25% szybciej.'},
+{id:'crypt',name:'Szyfrowanie',icon:'⌗',desc:'Stabilizacja i EMP są o 25% słabsze.'},
+{id:'mimic',name:'Mimikra',icon:'◌',desc:'Nowe ogniska są niewidoczne do 40% obciążenia (kontruj Skanem lub Monitoringiem).'},
+{id:'sabot',name:'Sabotaż',icon:'✂',desc:'Losowo niszczy część postępu Kontrprotokołu.'},
+{id:'leap',name:'Skok oceaniczny',icon:'⤳',desc:'Może przeskoczyć do dowolnego węzła na świecie.'},
+{id:'labhunt',name:'Łowca laboratoriów',icon:'⚠',desc:'Laboratoria wyłączają się już przy 30% obciążenia.'}
+];
+const TECH=[
+{id:'d1',br:0,t:1,name:'Osłony regionalne',cost:6,desc:'Stabilizacja usuwa o 30% więcej obciążenia.'},
+{id:'d2',br:0,t:2,name:'Zapory 2.0',cost:10,desc:'Zapory tańsze (4 pkt) i blokują o 15 pp. więcej ataków.'},
+{id:'d3',br:0,t:3,name:'Protokół Blokady',cost:15,desc:'Odblokowuje [R] Blokadę: 6 dni bez rozprzestrzeniania.'},
+{id:'d4',br:0,t:4,name:'Autonaprawa',cost:22,desc:'Każdy zakłócony węzeł traci 0,8 pp. obciążenia dziennie.'},
+{id:'a1',br:1,t:1,name:'Monitoring predykcyjny',cost:6,desc:'Ukryte ogniska są widoczne. Paczki danych pojawiają się częściej.'},
+{id:'a2',br:1,t:2,name:'Laboratoria+',cost:10,desc:'Laboratoria pracują o 60% wydajniej.'},
+{id:'a3',br:1,t:3,name:'Modelowanie AI',cost:15,desc:'Analiza daje +50% postępu. Pełna odporność na Sabotaż.'},
+{id:'a4',br:1,t:4,name:'Dekoder kwantowy',cost:22,desc:'+10% Kontrprotokołu od razu, wdrożenie czyści o 70% mocniej.'},
+{id:'l1',br:2,t:1,name:'Węzły zapasowe',cost:6,desc:'+1 punkt analizy dziennie.'},
+{id:'l2',br:2,t:2,name:'Overclock',cost:10,desc:'Odblokowuje [E] Overclock: podwójny dochód przez 8 dni.'},
+{id:'l3',br:2,t:3,name:'Koordynacja globalna',cost:15,desc:'Rozprzestrzenianie anomalii wolniejsze o 25%.'},
+{id:'l4',br:2,t:4,name:'Sieć mesh',cost:22,desc:'Odporne węzły dają podwójny dochód, EMP odnawia się w 9 dni.'}
+];
+const TECH_FX={d1:s=>s.mods.patch*=1.3,d2:s=>{s.mods.fwCost=4;s.mods.fwPower=.15},d3:s=>s.unlocked.block=true,d4:s=>s.mods.autoRepair=.8,
+ a1:s=>{s.mods.monitor=true;s.mods.bubbleRate=1.4},a2:s=>s.mods.lab*=1.6,a3:s=>{s.mods.analysis*=1.5;s.mods.antiSabot=true},a4:s=>{s.mods.deploy*=1.7;s.research=Math.min(100,s.research+10)},
+ l1:s=>s.mods.daily+=1,l2:s=>s.unlocked.oc=true,l3:s=>s.mods.spread*=.75,l4:s=>{s.mods.mesh=true;s.mods.empCd=9}};
+const BRANCH=[{name:'Obrona',col:'#50d9ef'},{name:'Analiza',col:'#b49bff'},{name:'Logistyka',col:'#ffc66d'}];
+const ABIL=[
+{id:'analysis',key:'A',ico:'◎',name:'Analiza',cd:0},
+{id:'emp',key:'Q',ico:'✺',name:'Impuls EMP',cost:8,cd:15},
+{id:'scan',key:'W',ico:'⌖',name:'Skan',cost:4,cd:10},
+{id:'oc',key:'E',ico:'⚡',name:'Overclock',cost:5,cd:25},
+{id:'block',key:'R',ico:'⛨',name:'Blokada',cost:10,cd:28},
+{id:'tech',key:'T',ico:'⌬',name:'Technologie'}
+];
+const ACH=[
+{id:'first',ico:'🏁',name:'Pierwsze zwycięstwo',desc:'Wygraj dowolną symulację.'},
+{id:'clean1',ico:'✨',name:'Czysty węzeł',desc:'Oczyść węzeł do zera.'},
+{id:'flawless',ico:'🛡️',name:'Bez strat',desc:'Wygraj bez upadku żadnego węzła.'},
+{id:'fast',ico:'⚡',name:'Błyskawica',desc:'Wygraj w mniej niż 85 dni.'},
+{id:'hard',ico:'🔥',name:'Stan wyjątkowy',desc:'Wygraj na poziomie KRYZYSOWY.'},
+{id:'combo',ico:'🎯',name:'Łowca danych',desc:'Osiągnij combo ×5.'},
+{id:'collector',ico:'📦',name:'Kolekcjoner',desc:'Zbierz 30 paczek w jednej grze.'},
+{id:'tech',ico:'🧬',name:'Technokrata',desc:'Opracuj wszystkie 12 technologii.'},
+{id:'wall',ico:'🧱',name:'Ściana ognia',desc:'Zablokuj 10 ataków zaporami w jednej grze.'},
+{id:'rankS',ico:'👑',name:'Ranga S',desc:'Zdobądź rangę S.'},
+{id:'emp3',ico:'💥',name:'Fala uderzeniowa',desc:'Obniż EMP obciążenie 4 węzłów naraz.'},
+{id:'survivor',ico:'🩹',name:'Na krawędzi',desc:'Wygraj z integralnością poniżej 40%.'}
+];
+const CORE_MIN=32,STAB=4;
+const DIFF={easy:{name:'SPOKOJNY',pressure:.74,income:1.2,score:.7},normal:{name:'STANDARD',pressure:1,income:1,score:1},hard:{name:'KRYZYSOWY',pressure:1.4,income:.88,score:1.6}};
+
+/* ================= STATE ================= */
+let S,selected=null,hover=null,acc=0,diffChoice='normal',bubbles=[],fx={parts:[],texts:[],waves:[],amb:[]},shakeAmt=0,landDirty=true,histDirty=true,uiDirty=true,coachTimer=0;
+function strainName(){return pick(['KX','VR','NX','OM','ZT','HX'])+'-'+(10+Math.floor(rnd()*89))+' „'+pick(['Szron','Echo','Mgła','Cierń','Widmo','Rdza','Pył','Szept','Żar'])+'”'}
+function newState(diff,name){return{v:2,day:0,pts:10,research:0,deploying:false,started:false,awaiting:false,running:false,over:false,speed:1,diff,name,
+ nodes:NODES.map(d=>({id:d.id,load:0,dl:0,infected:false,hidden:false,fallen:false,immune:0,fw:0,lab:false,q:false,core:false})),
+ anom:{name:strainName(),evo:0,next:10,traits:[]},
+ mods:{patch:1,spread:1,daily:0,lab:1,analysis:1,deploy:6,autoRepair:0,fwCost:6,fwPower:0,monitor:false,mesh:false,antiSabot:false,bubbleRate:1,empCd:15},
+ unlocked:{emp:true,scan:true,oc:false,block:false},cd:{emp:0,scan:0,oc:0,block:0},ocUntil:0,blockUntil:0,cut:{},penalty:[],
+ owned:[],analysisUses:0,nextSurge:20+Math.floor(rnd()*6),nextEvent:13+Math.floor(rnd()*5),lastEvent:null,nextBubble:2,combo:0,lastBubbleAt:0,event:null,
+ packets:[],hist:[],logs:[],stats:{cleaned:0,fallen:0,bubbles:0,maxCombo:0,blocked:0,stabs:0,peak:0,events:0,anyFallen:false}}}
+const node=id=>S.nodes[ND[id].i];
+const has=t=>S.anom.traits.includes(t);
+const vis=n=>n.infected&&(!n.hidden||S.mods.monitor);
+const immune=n=>n.immune>S.day;
+const edgeOpen=i=>!(S.cut[i]>S.day);
+const neighbors=id=>ND[id].nb.filter(([,ei])=>edgeOpen(ei)).map(([b])=>node(b));
+const infected=()=>S.nodes.filter(n=>n.infected);
+function integrity(){let tot=0,ok=0;S.nodes.forEach(n=>{const p=ND[n.id].pop;tot+=p;ok+=p*(n.fallen?0:n.infected?1-n.load/100*.8:1)});return ok/tot*100}
+function labPowerOf(n){if(!n.lab)return 0;const lim=has('labhunt')?30:50;return n.infected&&n.load>=lim||n.fallen?0:1}
+function income(){const D=DIFF[S.diff];let st=0,cl=0,fa=0,q=0;S.nodes.forEach(n=>{if(n.fallen)fa++;else if(!n.infected)(immune(n)?cl++:st++);if(n.q)q++});
+ let base=(1+st*.1+cl*(.14*(S.mods.mesh?2:1))+S.mods.daily)*D.income;if(S.ocUntil>S.day)base*=2;
+ const pen=S.penalty.filter(p=>p.until>S.day).reduce((a,p)=>a+p.amt,0);return Math.max(.3,base-fa*.15-q*.4-pen)}
+function canReceive(n){return !n.infected&&!immune(n)&&!n.q}
+function analysisCost(){return 5+Math.floor(S.analysisUses/3)}
+function labCost(){return 12+5*S.nodes.filter(n=>n.lab).length}
+
+/* ================= LOG / UI helpers ================= */
+function log(msg,type='info'){S.logs.unshift({d:S.day,m:msg,t:type});S.logs.length=Math.min(S.logs.length,80);const tk=$('ticker');tk.textContent=`Dzień ${S.day}: ${msg}`;tk.className='ticker '+type}
+let toastT;function notify(msg,cls=''){const t=$('toast');t.textContent=msg;t.className='toast '+cls;clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),2600)}
+function banner(title,sub,color='#eaf2ff'){if(RM)return notify(title);const h=$('bannerHost');h.innerHTML='';const b=document.createElement('div');b.className='banner';const d=document.createElement('div');d.style.color=color;d.textContent=title;const s=document.createElement('small');s.textContent=sub||'';d.append(s);b.append(d);h.append(b);setTimeout(()=>b.remove(),2900)}
+const tipsSeen=new Set(store.get('sygnal-tips',[]));
+function coach(key,text){if(tipsSeen.has(key))return;tipsSeen.add(key);store.set('sygnal-tips',[...tipsSeen]);$('coachText').textContent=text;$('coach').classList.remove('hidden');clearTimeout(coachTimer);coachTimer=setTimeout(()=>$('coach').classList.add('hidden'),11000)}
+function flashPanel(cls){const p=$('mapPanel');p.classList.remove(cls);void p.offsetWidth;p.classList.add(cls)}
+function shake(a){if(!RM)shakeAmt=Math.max(shakeAmt,a);try{navigator.vibrate&&navigator.vibrate(a>6?60:25)}catch(e){}}
+function floatText(x,y,text,color='#eaf2ff',size=11){fx.texts.push({x,y,text,color,size,life:1.6,max:1.6})}
+function burst(x,y,color,n=18,spd=40){if(RM)n=Math.min(n,6);for(let i=0;i<n;i++){const a=rnd()*TAU,v=spd*(.3+rnd());fx.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.6+rnd()*.6,max:1.2,color,s:1+rnd()*1.6})}}
+function wave(x,y,color,max=60,life=.9){fx.waves.push({x,y,color,max,life,t:0})}
+
+/* ================= ACHIEVEMENTS ================= */
+const achGot=new Set(store.get('sygnal-ach',[]));let achNew=[];
+function unlock(id){if(achGot.has(id))return;achGot.add(id);achNew.push(id);store.set('sygnal-ach',[...achGot]);const a=ACH.find(x=>x.id===id);setTimeout(()=>{notify(`${a.ico} Osiągnięcie odblokowane: ${a.name}`,'ach');SND.sfx('good')},400)}
+function renderAch(el,highlight=[]){el.innerHTML='';ACH.forEach(a=>{const d=document.createElement('div');d.className='ach'+(achGot.has(a.id)?' got':'')+(highlight.includes(a.id)?' new':'');d.innerHTML='<span class="ai"></span><div><b></b><span></span></div>';d.querySelector('.ai').textContent=a.ico;d.querySelector('b').textContent=a.name;d.querySelector('span:last-child').textContent=a.desc;el.append(d)})}
+
+/* ================= SIMULATION ================= */
+function startFrom(id){
+ const n=node(id),d=ND[id];S.started=true;S.awaiting=false;S.running=true;n.infected=true;n.core=true;n.load=22;n.dl=0;
+ $('hint').textContent='Symulacja aktywna · wybierz węzeł, aby nim zarządzać';$('status').textContent='W TOKU';
+ log(`Wykryto anomalię ${S.anom.name} w regionie ${d.name}. Uruchomiono procedury kryzysowe.`,'bad');
+ SND.sfx('alert');wave(d.x,d.y,'#ff667d',90,1.4);wave(d.x,d.y,'#ff667d',50,1);shake(5);
+ banner('ANOMALIA WYKRYTA',S.anom.name+' · '+d.name.toUpperCase(),'#ff667d');
+ selected=id;landDirty=uiDirty=true;
+ setTimeout(()=>coach('core','Rdzeń anomalii ◆ można zbić stabilizacją najwyżej do 32%. Oczyści go dopiero Kontrprotokół — buduj laboratoria [L] i prowadź analizę [A].'),2600);
+}
+function infect(t,from){
+ const d=ND[t.id];
+ if(t.fw){const block=[0,.45,.75][t.fw]+S.mods.fwPower;if(rnd()<block){S.stats.blocked++;floatText(d.x,d.y-d.r-12,'ZABLOKOWANO','#7fb8ff',10);burst(d.x,d.y,'#7fb8ff',12,30);SND.sfx('block');if(S.stats.blocked>=10)unlock('wall');return}}
+ t.infected=true;t.load=14+rnd()*10;t.dl=0;t.hidden=has('mimic');
+ if(vis(t)){log(`Zakłócenie wykryte w regionie ${d.name}.`,'warn');floatText(d.x,d.y-d.r-12,'NOWE OGNISKO','#ffc66d',10);wave(d.x,d.y,'#ffc66d',45);SND.sfx('infect');
+  setTimeout(()=>coach('spread','Anomalia przeskoczyła do nowego węzła! Węzeł przy 100% upada — zaraża agresywniej i obniża integralność. Stabilizuj [S] albo zamknij go kwarantanną [K].'),300)}
+ landDirty=true;
+}
+function cleanse(n,how){
+ const d=ND[n.id];n.infected=n.hidden=n.fallen=n.core=false;n.load=0;n.immune=S.deploying?99999:S.day+30;S.stats.cleaned++;
+ burst(d.x,d.y,'#69e0b1',26,55);wave(d.x,d.y,'#69e0b1',55);floatText(d.x,d.y-d.r-12,'OCZYSZCZONO','#69e0b1',11);SND.sfx('good');
+ log(`Węzeł ${d.name} oczyszczony${how?' ('+how+')':''}.`,'good');unlock('clean1');landDirty=true;
+}
+function launch(from,to,leap=false){S.packets.push({f:from.id,t:to.id,p:0,dur:leap?1.6:.9,leap})}
+function updatePackets(gdt){
+ for(let i=S.packets.length-1;i>=0;i--){const p=S.packets[i];p.p+=gdt/p.dur;if(p.p>=1){S.packets.splice(i,1);const t=node(p.t);if(canReceive(t))infect(t,p.f)}}
+}
+function step(){
+ const D=DIFF[S.diff];S.day++;
+ const lvl=S.anom.traits.length;
+ // load dynamics
+ S.nodes.forEach(n=>{if(!n.infected)return;const d=ND[n.id];
+  if(S.deploying){const pw=S.mods.deploy*(n.fallen?.8:1)*(.85+rnd()*.3);n.load-=pw;
+   if(n.fallen&&n.load<100){n.fallen=false;log(`${d.name} wraca do sieci.`,'good')}
+   if(n.load<=0){cleanse(n,'Kontrprotokół');return}
+   if(rnd()<.35)burst(d.x,d.y,'#69e0b1',5,20);
+  }else{
+   let g=(1.25+rnd()*1.5)*D.pressure*(1+S.day/170)*(has('armor')?1.25:1)*(1+lvl*.045);
+   g*=1-.18*n.fw;if(n.q)g*=.6;if(n.core)g*=1.15;g-=S.mods.autoRepair;
+   n.load=clamp(n.load+g,n.core?CORE_MIN:0,100);
+   if(n.load<=0&&!n.core){cleanse(n,'autonaprawa');return}
+   if(n.load>=100&&!n.fallen){n.fallen=true;n.hidden=false;S.stats.fallen++;S.stats.anyFallen=true;log(`WĘZEŁ ${d.name.toUpperCase()} UPADŁ. Integralność sieci spada.`,'bad');
+    SND.sfx('fall');shake(9);flashPanel('flash-red');burst(d.x,d.y,'#ff3355',30,70);wave(d.x,d.y,'#ff3355',80,1.2);floatText(d.x,d.y-d.r-14,'UPADEK','#ff667d',13)}
+  }
+  if(n.hidden&&n.load>=40){n.hidden=false;log(`Ukryte ognisko ujawnione w regionie ${d.name}!`,'bad');wave(d.x,d.y,'#ff667d',50);SND.sfx('alert')}
+ });
+ // spread
+ if(S.day>=S.blockUntil){
+  S.nodes.forEach(n=>{if(!n.infected||n.q||n.load<30)return;
+   const ch=(n.fallen?.22:.04+n.load/100*.15)*D.pressure*S.mods.spread*(has('replic')?1.35:1)*(S.deploying?.3:1);
+   if(rnd()<ch){const ts=neighbors(n.id).filter(canReceive).filter(t=>!S.packets.some(p=>p.t===t.id));if(ts.length)launch(n,pick(ts))}
+   if(has('leap')&&rnd()<.012*D.pressure&&!S.deploying){const ts=S.nodes.filter(t=>canReceive(t)&&t!==n);if(ts.length){const t=pick(ts);launch(n,t,true);log(`Skok oceaniczny: pakiet anomalii leci do ${ND[t.id].name}!`,'warn')}}
+  });
+ }
+ // coordinated surge
+ if(!S.deploying&&S.day>=S.nextSurge){S.nextSurge=S.day+17+Math.floor(rnd()*9);let k=0;
+  S.nodes.forEach(n=>{if(!n.infected||n.q||n.load<25)return;const ts=neighbors(n.id).filter(canReceive).filter(t=>!S.packets.some(p=>p.t===t.id));if(ts.length){launch(n,pick(ts));k++}n.load=Math.min(99,n.load+5)});
+  if(k){log(`Skoordynowany atak anomalii: ${k} pakietów w drodze!`,'bad');banner('SKOORDYNOWANY ATAK',k+' pakietów anomalii w drodze — reaguj!','#ff667d');SND.sfx('alert');shake(6);flashPanel('flash-red')}}
+ // economy
+ S.pts+=income();
+ // research
+ if(!S.deploying){let r=.06;S.nodes.forEach(n=>r+=labPowerOf(n)*.22*S.mods.lab);
+  if(has('sabot')&&!S.mods.antiSabot&&rnd()<.07&&S.research>5){const l=3+rnd()*3;S.research=Math.max(0,S.research-l);log(`Sabotaż! Anomalia zniszczyła ${f1(l)}% Kontrprotokołu.`,'bad');SND.sfx('alert');flashPanel('flash-red')}
+  S.research=Math.min(100,S.research+r);if(S.research>=100)startDeploy()}
+ // anomaly evolution
+ const inf=infected().length;S.stats.peak=Math.max(S.stats.peak,inf);
+ if(!S.deploying){S.anom.evo+=(.12+inf*.07)*D.pressure;
+  if(S.anom.evo>=S.anom.next&&S.anom.traits.length<TRAITS.length){const t=pick(TRAITS.filter(x=>!S.anom.traits.includes(x.id)));S.anom.traits.push(t.id);S.anom.next+=12+S.anom.traits.length*4;
+   log(`Anomalia zmutowała: ${t.name}. ${t.desc}`,'bad');banner('MUTACJA: '+t.name.toUpperCase(),t.desc,'#ff667d');SND.sfx('trait');
+   setTimeout(()=>coach('trait','Anomalia ewoluuje wraz z liczbą ognisk. Każda mutacja zmienia zasady — sprawdzaj panel Zagrożenie i dobieraj technologie pod nie.'),1200)}}
+ // bubbles
+ if(S.day>=S.nextBubble){spawnBubble();S.nextBubble=S.day+(2.5+rnd()*3)/S.mods.bubbleRate}
+ // history
+ S.hist.push([Math.round(integrity()),inf,Math.round(S.research)]);if(S.hist.length>400)S.hist.shift();histDirty=true;
+ // end checks
+ const fallenN=S.nodes.filter(n=>n.fallen).length,integ=integrity();S.stats.minInteg=Math.min(S.stats.minInteg??100,integ);
+ if(S.deploying&&inf===0&&!S.packets.length)return finish(true);
+ if(integ<25||fallenN>=Math.ceil(S.nodes.length*.6))return finish(false);
+ if(S.day%10===0)autosave();
+ // event
+ if(S.day>=S.nextEvent&&!S.over)openEvent();
+ SND.tension(clamp(inf/10,0,1));
+ landDirty=uiDirty=true;
+}
+function startDeploy(){S.deploying=true;S.research=100;S.packets=S.packets.filter(()=>false);S.nodes.forEach(n=>{if(n.core)n.core=false});
+ log('KONTRPROTOKÓŁ UKOŃCZONY. Rozpoczęto globalne wdrażanie.','good');banner('KONTRPROTOKÓŁ GOTOWY','Globalne wdrażanie rozpoczęte','#69e0b1');SND.sfx('win');
+ S.nodes.forEach(n=>{const d=ND[n.id];wave(d.x,d.y,'#69e0b1',70,1.6)});
+ setTimeout(()=>coach('deploy','Kontrprotokół działa! Każdy zakłócony węzeł — także rdzeń — jest codziennie czyszczony. Stabilizacja nadal przyspiesza proces.'),1500)}
+function spawnBubble(){
+ const infv=S.nodes.filter(n=>vis(n));let type='data',cand;
+ if(infv.length&&rnd()<.42){type='sample';cand=infv}else cand=S.nodes.filter(n=>!n.fallen);
+ if(!cand.length)return;const n=pick(cand);if(bubbles.some(b=>b.id===n.id))return;
+ bubbles.push({id:n.id,type,life:9,max:9,val:type==='data'?3+Math.floor(rnd()*3)+Math.floor(S.day/45):2.5,ph:rnd()*TAU});
+ if(bubbles.length===1)coach('bubble','Pojawiła się paczka danych — kliknij ją, zanim zniknie! Niebieskie dają punkty, czerwone próbki przyspieszają Kontrprotokół. Szybkie zbieranie = combo.');
+}
+function collectBubble(b){
+ const d=ND[b.id],now=performance.now();bubbles.splice(bubbles.indexOf(b),1);
+ S.combo=now-S.lastBubbleAt<5500?S.combo+1:1;S.lastBubbleAt=now;S.stats.bubbles++;S.stats.maxCombo=Math.max(S.stats.maxCombo,S.combo);
+ const mult=Math.min(2.5,1+.25*(S.combo-1)),y=d.y-d.r-18;
+ if(b.type==='data'){const v=b.val*mult;S.pts+=v;floatText(d.x,y,`+${f1(v)} PKT`,'#50d9ef',12);burst(d.x,y,'#50d9ef',16,45)}
+ else{const v=b.val*mult;S.research=Math.min(100,S.research+v);floatText(d.x,y,`+${f1(v)}% PROTOKÓŁ`,'#ff8da0',12);burst(d.x,y,'#ff667d',16,45);if(S.research>=100&&!S.deploying)startDeploy()}
+ if(S.combo>1){floatText(d.x,y-14,`COMBO ×${S.combo}`,'#ffc66d',11);SND.sfx('combo')}else SND.sfx('pop');
+ if(S.combo>=5)unlock('combo');if(S.stats.bubbles>=30)unlock('collector');uiDirty=true;
+}
+
+/* ================= ACTIONS ================= */
+function deny(msg){SND.sfx('deny');notify(msg)}
+function spend(c){if(S.pts<c){deny(`Brakuje punktów analizy (potrzeba ${c}).`);return false}S.pts-=c;return true}
+const sel=()=>selected?node(selected):null;
+function actStab(){const n=sel();if(!n||!S.started||S.over)return;if(!vis(n)||n.fallen)return deny('Ten węzeł nie wymaga stabilizacji.');if((n.scd||0)>S.day)return deny(`Zespół w terenie — stabilizacja możliwa za ${n.scd-S.day} d.`);if(!spend(STAB))return;n.scd=S.day+3;
+ const d=ND[n.id],red=22*S.mods.patch*(has('crypt')?.75:1);n.load=Math.max(n.core?CORE_MIN:0,n.load-red);S.stats.stabs++;
+ burst(d.x,d.y,'#50d9ef',14,40);floatText(d.x,d.y-d.r-12,`−${Math.round(red)}%`,'#50d9ef',11);SND.sfx('stab');
+ if(!n.core&&n.load<6)cleanse(n,'stabilizacja');else log(`Stabilizacja regionu ${d.name}.`);
+ if(S.deploying&&!infected().length&&!S.packets.length)finish(true);landDirty=uiDirty=true}
+function actFw(){const n=sel();if(!n||!S.started||S.over)return;if(n.fw>=2)return deny('Zapora ma już maksymalny poziom.');const c=S.mods.fwCost*(n.fw+1);if(!spend(c))return;
+ n.fw++;const d=ND[n.id];wave(d.x,d.y,'#7fb8ff',40);SND.sfx('build');log(`Zapora poziomu ${n.fw} w regionie ${d.name}.`);uiDirty=true}
+function actLab(){const n=sel();if(!n||!S.started||S.over)return;if(n.lab)return deny('W tym węźle działa już laboratorium.');if(S.nodes.filter(x=>x.lab).length>=4)return deny('Maksymalnie 4 laboratoria.');if(n.fallen)return deny('Nie można budować w upadłym węźle.');
+ if(!spend(labCost()))return;n.lab=true;const d=ND[n.id];wave(d.x,d.y,'#b49bff',45);SND.sfx('build');log(`Laboratorium uruchomione: ${d.name}.`,'good');uiDirty=true}
+function actQ(){const n=sel();if(!n||!S.started||S.over)return;n.q=!n.q;const d=ND[n.id];S.packets=S.packets.filter(p=>!(n.q&&p.t===n.id));SND.sfx(n.q?'build':'click');
+ log(n.q?`Kwarantanna: ${d.name} odcięty od sieci.`:`Zniesiono kwarantannę: ${d.name}.`,n.q?'warn':'info');wave(d.x,d.y,'#ffc66d',40);uiDirty=landDirty=true}
+function actRestart(){const n=sel();if(!n||!n.fallen||S.over)return;if(!spend(12))return;n.fallen=false;n.load=70;const d=ND[n.id];burst(d.x,d.y,'#50d9ef',24,50);wave(d.x,d.y,'#50d9ef',60);SND.sfx('good');log(`Twardy restart: ${d.name} wraca do pracy.`,'good');landDirty=uiDirty=true}
+function useAbility(id){if(!S.started||S.over){if(id==='tech')openTech();return}
+ const a=ABIL.find(x=>x.id===id);
+ if(id==='tech')return openTech();
+ if(id==='analysis'){if(S.deploying)return deny('Kontrprotokół jest już gotowy.');const c=analysisCost();if(!spend(c))return;S.analysisUses++;const g=3.2*S.mods.analysis;S.research=Math.min(100,S.research+g);log(`Zespół analityczny: +${f1(g)}% Kontrprotokołu.`);SND.sfx('scan');notify(`Analiza: +${f1(g)}% Kontrprotokołu`);if(S.research>=100)startDeploy();uiDirty=true;return}
+ if(!S.unlocked[id])return deny('Zdolność zablokowana — odblokuj ją w Technologiach.');
+ if(S.cd[id]>S.day)return deny(`${a.name} odnawia się jeszcze ${S.cd[id]-S.day} dni.`);
+ if(id==='emp'){const n=sel();if(!n)return deny('Najpierw wybierz węzeł docelowy EMP.');if(!spend(a.cost))return;
+  const list=[n,...neighbors(n.id)];let hit=0;list.forEach(t=>{if(!t.infected||t.fallen&&t!==n)return;const r=18*(has('crypt')?.75:1);t.load=Math.max(t.core?CORE_MIN:0,t.load-r);hit++;const d=ND[t.id];floatText(d.x,d.y-d.r-12,`−${Math.round(r)}%`,'#9be7ff',10);if(!t.core&&t.load<6)cleanse(t,'EMP')});
+  const d=ND[n.id];wave(d.x,d.y,'#9be7ff',140,1.1);wave(d.x,d.y,'#ffffff',90,.7);burst(d.x,d.y,'#9be7ff',40,110);shake(7);SND.sfx('emp');S.cd.emp=S.day+S.mods.empCd;log(`Impuls EMP w regionie ${d.name}: ${hit} węzłów odciążonych.`,'good');if(hit>=4)unlock('emp3')}
+ if(id==='scan'){if(!spend(a.cost))return;let rev=0;S.nodes.forEach(n=>{if(n.hidden){n.hidden=false;rev++;const d=ND[n.id];wave(d.x,d.y,'#ff667d',50)}});
+  const inf=S.nodes.filter(vis).sort(()=>rnd()-.5).slice(0,3);inf.forEach(n=>{if(!bubbles.some(b=>b.id===n.id))bubbles.push({id:n.id,type:'sample',life:9,max:9,val:2.5,ph:rnd()*TAU})});
+  fx.waves.push({x:W/2,y:H/2,color:'#50d9ef',max:620,life:1.6,t:0,scan:true});SND.sfx('scan');S.cd.scan=S.day+a.cd;log(`Skan globalny: ujawniono ${rev} ukrytych ognisk, pobrano ${inf.length} próbek.`,rev?'warn':'info');notify(rev?`Ujawniono ${rev} ukrytych ognisk!`:'Skan zakończony — brak ukrytych ognisk.')}
+ if(id==='oc'){if(!spend(a.cost))return;S.ocUntil=S.day+8;S.cd.oc=S.day+a.cd;SND.sfx('tech');banner('OVERCLOCK','Podwójny dochód przez 8 dni','#ffc66d');log('Overclock: podwójny dochód przez 8 dni.','good')}
+ if(id==='block'){if(!spend(a.cost))return;S.blockUntil=S.day+6;S.cd.block=S.day+a.cd;S.packets=[];SND.sfx('emp');banner('BLOKADA SIECI','Anomalia nie rozprzestrzenia się przez 6 dni','#7fb8ff');log('Blokada: wstrzymano rozprzestrzenianie na 6 dni.','good')}
+ landDirty=uiDirty=true}
+
+/* ================= EVENTS ================= */
+const EVENTS=[
+{id:'corp',ico:'🏢',title:'Oferta korporacji Helix',text:()=>'Prywatny operator oferuje dostęp do swoich danych telemetrycznych. Analitycy ostrzegają: ich systemy mogą być już zainfekowane.',
+ ch:[{l:'Przyjmij dane',d:'+15 pkt analizy · anomalia +5 ewolucji',run:s=>{s.pts+=15;s.anom.evo+=5}},{l:'Odrzuć ofertę',d:'+2% Kontrprotokołu (niezależny audyt)',run:s=>{s.research=Math.min(99,s.research+2)}}]},
+{id:'leak',ico:'💧',prep:s=>{const c=s.nodes.filter(vis).filter(n=>!n.fallen);return c.length?{n:pick(c).id}:null},title:c=>'Wyciek danych',text:c=>`W regionie ${ND[c.n].name} doszło do masowego wycieku. Bez interwencji anomalia przejmie kolejne systemy.`,
+ ch:[{l:'Wyślij zespół szybkiego reagowania',d:'−5 pkt · węzeł −22% obciążenia',cost:5,run:(s,c)=>{const n=node(c.n);n.load=Math.max(n.core?CORE_MIN:0,n.load-22)}},{l:'Zignoruj',d:'węzeł +15% obciążenia',run:(s,c)=>{const n=node(c.n);n.load=Math.min(99,n.load+15)}}]},
+{id:'hackers',ico:'🧑‍💻',title:'Kolektyw ochotników',text:()=>'Niezależni badacze bezpieczeństwa chcą pomóc. Ich narzędzia są skuteczne, ale niecertyfikowane.',
+ ch:[{l:'Przyjmij pomoc',d:'+7% Kontrprotokołu · 35% ryzyka nowego ogniska',run:s=>{s.research=Math.min(99,s.research+7);if(rnd()<.35){const c=s.nodes.filter(canReceive);if(c.length){infect(pick(c));log('Narzędzia ochotników otworzyły nową lukę!','bad')}}}},{l:'Grzecznie odmów',d:'+4 pkt analizy (grant)',run:s=>{s.pts+=4}}]},
+{id:'solar',ico:'☀️',title:'Burza słoneczna',text:()=>'Rozbłysk na Słońcu przeciąża infrastrukturę. Systemy zabezpieczeń tracą moc.',
+ ch:[{l:'Zabezpiecz sieć',d:'−6 pkt analizy',cost:6,run:()=>{}},{l:'Przeczekaj',d:'wszystkie ogniska +9% obciążenia',run:s=>s.nodes.forEach(n=>{if(n.infected&&!n.fallen)n.load=Math.min(99,n.load+9)})}]},
+{id:'summit',ico:'🌐',title:'Szczyt międzynarodowy',text:()=>'Rządy proponują wspólny front przeciw anomalii lub fundusz kryzysowy dla twojego centrum.',
+ ch:[{l:'Wspólny front',d:'−8 pkt · reset odnowień + 3 dni blokady',cost:8,run:s=>{s.cd={emp:0,scan:0,oc:0,block:0};s.blockUntil=Math.max(s.blockUntil,s.day+3)}},{l:'Fundusz kryzysowy',d:'+7 pkt analizy',run:s=>{s.pts+=7}}]},
+{id:'cable',ico:'🔌',prep:s=>{const c=EDGES.filter(e=>edgeOpen(e.i));return{e:pick(c).i}},title:()=>'Uszkodzony kabel',text:c=>`Przerwano łącze ${ND[EDGES[c.e].a].name} ↔ ${ND[EDGES[c.e].b].name}. Można je naprawić albo celowo zostawić odcięte.`,
+ ch:[{l:'Napraw łącze',d:'−4 pkt analizy',cost:4,run:()=>{}},{l:'Zostaw odcięte',d:'łącze nieaktywne 25 dni (anomalia też go nie użyje) · −0,6 pkt/dzień',run:(s,c)=>{s.cut[c.e]=s.day+25;s.penalty.push({amt:.6,until:s.day+25})}}]},
+{id:'market',ico:'🕶️',title:'Próbka z czarnego rynku',text:()=>'Pośrednik oferuje czystą próbkę kodu anomalii. Pochodzenie nieznane, ale dane wyglądają na autentyczne.',
+ ch:[{l:'Kup próbkę',d:'−7 pkt · +9% Kontrprotokołu',cost:7,run:s=>{s.research=Math.min(99,s.research+9)}},{l:'Zgłoś służbom',d:'+3 pkt analizy (nagroda)',run:s=>{s.pts+=3}}]},
+{id:'super',ico:'🖥️',title:'Darmowy superkomputer',text:()=>'Uniwersytet udostępnia moc obliczeniową na 48 godzin. Na co ją przeznaczysz?',
+ ch:[{l:'Na badania',d:'+6% Kontrprotokołu',run:s=>{s.research=Math.min(99,s.research+6)}},{l:'Na obronę',d:'wszystkie ogniska −8% obciążenia',run:s=>s.nodes.forEach(n=>{if(n.infected&&!n.fallen)n.load=Math.max(n.core?CORE_MIN:0,n.load-8)})}]},
+{id:'panic',ico:'📣',prep:s=>{const c=s.nodes.filter(n=>!n.infected&&!n.fallen);return c.length?{n:pick(c).id}:null},title:()=>'Panika w sieci',text:c=>`Plotki o anomalii wywołały panikę w regionie ${ND[c.n].name}. Użytkownicy masowo restartują urządzenia.`,
+ ch:[{l:'Komunikat uspokajający',d:'−3 pkt · węzeł zyskuje zaporę poz. 1',cost:3,run:(s,c)=>{const n=node(c.n);n.fw=Math.max(1,n.fw)}},{l:'Wykorzystaj chaos',d:'+5 pkt · −1 pkt/dzień przez 10 dni',run:s=>{s.pts+=5;s.penalty.push({amt:1,until:s.day+10})}}]}
+];
+function openEvent(){
+ const pool=EVENTS.filter(e=>e.id!==S.lastEvent);let ev,ctx;for(let k=0;k<12;k++){ev=pick(pool);ctx=ev.prep?ev.prep(S):{};if(ctx)break}
+ if(!ctx)return;S.lastEvent=ev.id;S.nextEvent=S.day+13+Math.floor(rnd()*8);S.event={id:ev.id,ctx};showEvent();SND.sfx('event')}
+function showEvent(){const ev=EVENTS.find(e=>e.id===S.event.id),c=S.event.ctx;$('evIco').textContent=ev.ico;$('evDay').textContent=S.day;$('evTitle').textContent=typeof ev.title==='function'?ev.title(c):ev.title;$('evText').textContent=ev.text(c);
+ const box=$('evChoices');box.innerHTML='';ev.ch.forEach(ch=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=ch.l;b.querySelector('small').textContent=ch.d;b.disabled=!!ch.cost&&S.pts<ch.cost;
+  b.onclick=()=>{if(ch.cost)S.pts-=ch.cost;ch.run(S,c);S.event=null;S.stats.events++;log(`Decyzja: ${ch.l}.`);$('eventModal').classList.add('hidden');SND.sfx('click');landDirty=uiDirty=true;if(S.research>=100&&!S.deploying)startDeploy()};box.append(b)});
+ if(ev.ch.every(ch=>ch.cost&&S.pts<ch.cost))box.lastChild.disabled=false;
+ $('eventModal').classList.remove('hidden')}
+
+/* ================= TECH ================= */
+function openTech(){renderTech();$('techModal').classList.remove('hidden');SND.sfx('click')}
+function renderTech(){$('techPts').textContent=fmt(S.pts)+' PKT';const g=$('techGrid');g.innerHTML='';
+ BRANCH.forEach((br,bi)=>{const col=document.createElement('div');col.className='tech-col';const h=document.createElement('h4');h.textContent=br.name;h.style.color=br.col;col.append(h);
+  TECH.filter(t=>t.br===bi).forEach(t=>{const own=S.owned.includes(t.id),prev=TECH.find(x=>x.br===bi&&x.t===t.t-1),avail=!own&&(!prev||S.owned.includes(prev.id));
+   const b=document.createElement('button');b.className='tech '+(own?'owned':avail?'avail':'locked');b.disabled=own||!avail||!S.started;b.innerHTML='<i></i><strong></strong><p></p><span></span>';
+   b.querySelector('i').textContent='POZ. '+t.t;b.querySelector('strong').textContent=t.name;b.querySelector('p').textContent=t.desc;b.querySelector('span').textContent=own?'✓ WDROŻONO':avail?t.cost+' PKT':'🔒 wymaga poprzedniej';
+   if(avail&&S.pts<t.cost)b.querySelector('span').style.color='#ff8da0';
+   b.onclick=()=>buyTech(t);col.append(b)});g.append(col)})}
+function buyTech(t){if(S.owned.includes(t.id))return;if(!spend(t.cost))return;S.owned.push(t.id);TECH_FX[t.id](S);SND.sfx('tech');log(`Wdrożono technologię: ${t.name}.`,'good');notify(`Technologia wdrożona: ${t.name}`);
+ if(S.owned.length===TECH.length)unlock('tech');if(S.research>=100&&!S.deploying)startDeploy();renderTech();landDirty=uiDirty=true}
+
+/* ================= END / SAVE ================= */
+function finish(win){S.over=true;S.running=false;store.del('sygnal-save-v2');
+ const D=DIFF[S.diff],integ=Math.min(S.stats.minInteg??100,integrity());
+ let score,rank;
+ if(win){score=Math.round((6000+integ*90-S.day*30+S.stats.cleaned*60+S.stats.maxCombo*40)*D.score);rank=integ>=85&&S.day<=100&&!S.stats.anyFallen?'S':integ>=70?'A':integ>=50?'B':'C';
+  unlock('first');if(!S.stats.anyFallen)unlock('flawless');if(S.day<85)unlock('fast');if(S.diff==='hard')unlock('hard');if(rank==='S')unlock('rankS');if(integ<40)unlock('survivor')}
+ else{score=Math.round((S.research*25+S.day*12+S.stats.cleaned*30)*D.score);rank='D'}
+ score=Math.max(0,score);const best=store.get('sygnal-best',{});const prevBest=best[S.diff]||0;if(score>prevBest){best[S.diff]=score;store.set('sygnal-best',best)}
+ SND.sfx(win?'win':'lose');SND.tension(0);
+ setTimeout(()=>{$('endRank').textContent=rank;$('endRank').className='rank '+rank;$('endEyebrow').textContent=`Raport końcowy · ${S.name} · ${D.name}`;
+  $('endTitle').textContent=win?'OPERACJA ZAKOŃCZONA SUKCESEM':'UTRACONO KONTROLĘ NAD SIECIĄ';
+  $('endDesc').textContent=win?`Kontrprotokół zneutralizował ${S.anom.name}. Globalna sieć wraca do normalnej pracy.`:`Anomalia ${S.anom.name} osiągnęła krytyczny zasięg. Centrum operacyjne zakończyło ćwiczenie.`;
+  $('endScore').textContent=fmt(score)+(score>prevBest?' ★':'');$('endDays').textContent=S.day+' dni';$('endInteg').textContent=Math.round(integ)+'%';$('endClean').textContent=S.stats.cleaned;$('endFallen').textContent=S.stats.fallen;$('endBubbles').textContent=S.stats.bubbles+' / ×'+S.stats.maxCombo;
+  const ea=$('endAch');ea.innerHTML='';if(achNew.length){const h=document.createElement('div');h.className='eyebrow';h.style.margin='4px 0';h.textContent='Nowe osiągnięcia';ea.append(h);const l=document.createElement('div');l.className='ach-list';ACH.filter(a=>achNew.includes(a.id)).forEach(a=>{const d=document.createElement('div');d.className='ach got new';d.innerHTML='<span class="ai"></span><div><b></b><span></span></div>';d.querySelector('.ai').textContent=a.ico;d.querySelector('b').textContent=a.name;d.querySelector('span:last-child').textContent=a.desc;l.append(d)});ea.append(l)}
+  $('endScreen').classList.remove('hidden')},win?1400:900);
+ uiDirty=true}
+function serial(){return JSON.stringify(Object.assign({},S,{running:false,event:S.event}))}
+function autosave(){if(S.started&&!S.over)store.set('sygnal-save-v2',JSON.parse(serial()))}
+function save(){if(!S.started||S.over)return deny('Brak aktywnej symulacji do zapisania.');autosave();notify('Zapisano stan symulacji w tej przeglądarce.')}
+function loadSave(d){if(!d||d.v!==2)return false;S=Object.assign(newState(d.diff,d.name),d,{running:false});bubbles=[];selected=null;acc=0;
+ $('startScreen').classList.add('hidden');$('hint').textContent='Wczytano zapis · naciśnij ▶ lub Spację';$('status').textContent='WSTRZYMANO';$('opName').textContent=S.name;landDirty=uiDirty=histDirty=true;if(S.event)showEvent();return true}
+
+/* ================= LAND RENDER ================= */
+const cv=$('map'),ctx=cv.getContext('2d'),landCv=document.createElement('canvas'),lctx=landCv.getContext('2d');landCv.width=W*RS;landCv.height=H*RS;
+const dots=[];
+(function buildLand(){const polys=CONT.map(p=>{const pts=p.map(([lo,la])=>proj(lo,la));const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);return{pts,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}});
+ const pip=(x,y,P)=>{let ins=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)ins=!ins}return ins};
+ const st=5;let row=0;for(let y=st/2;y<H;y+=st*.87,row++)for(let x=(row%2?st/2:0)+1;x<W;x+=st){if(polys.some(p=>x>=p.x0&&x<=p.x1&&y>=p.y0&&y<=p.y1&&pip(x,y,p.pts)))dots.push({x,y,v:rnd(),ant:y>440})}})();
+const sprites={};
+function sprite(key){if(sprites[key])return sprites[key];const[c,l]=key.split(':'),lv=+l,s=document.createElement('canvas'),R=12;s.width=s.height=R*2;const g=s.getContext('2d');
+ const base=[31,59,87],cols={A:[255,198,109],R:[255,102,125],F:[200,30,60],G:[105,224,177],C:[80,217,239],B:[31,59,87]},tc=cols[c],t=lv/6;
+ const rgb=base.map((b,i)=>Math.round(lerp(b,tc[i],t)));if(lv>=3){g.shadowColor=`rgb(${tc})`;g.shadowBlur=4+lv}
+ g.fillStyle=`rgb(${rgb})`;g.beginPath();g.arc(R,R,1.75*RS*(1+lv*.035),0,TAU);g.fill();sprites[key]=s;return s}
+function recolorLand(){lctx.clearRect(0,0,landCv.width,landCv.height);
+ const src=S.nodes.map(n=>{const d=ND[n.id];let c='C',rad=24,w=.32;
+  if(n.fallen){c='F';rad=95;w=1}else if(vis(n)){c=n.load>66?'R':'A';rad=26+n.load*.72;w=.35+.65*n.load/100}else if(immune(n)){c='G';rad=36;w=.7}else if(n.q){c='A';rad=18;w=.2}
+  return{x:d.x,y:d.y,c,rad,w}});
+ for(const p of dots){let best=0,bc='B';for(const s of src){let dx=Math.abs(p.x-s.x);if(dx>W/2)dx=W-dx;const dy=p.y-s.y;if(dx>s.rad||dy>s.rad||dy<-s.rad)continue;const dist=Math.sqrt(dx*dx+dy*dy);if(dist>=s.rad)continue;const inf=Math.pow(1-dist/s.rad,.85)*s.w;if(inf>best){best=inf;bc=s.c}}
+  let lv=Math.round(best*6);if(p.ant)lv=0;const key=(lv?bc:'B')+':'+(lv||(p.v>.8?1:0));const sp=sprite(lv?key:'C:'+(p.v>.85?1:0));lctx.globalAlpha=p.ant?.45:lv?1:.55+p.v*.3;lctx.drawImage(sp,p.x*RS-12,p.y*RS-12)}
+ lctx.globalAlpha=1;landDirty=false}
+
+/* ================= CAMERA / INPUT ================= */
+const cam={z:1,x:W/2,y:H/2};let cssW=1,cssH=1,dpr=1,fit=1;
+function resize(){const r=$('mapWrap').getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);cssW=Math.max(1,r.width);cssH=Math.max(1,r.height);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);fit=Math.min(cssW/W,(cssH-70)/H);const hz=homeZoom();if(!camTouched){cam.z=hz;cam.x=W*.56;cam.y=H*.42}clampCam()}
+let camTouched=false;const homeZoom=()=>cssW/cssH<1?clamp((cssH-140)/(H*fit),1,2.4):1;
+function resetCam(){cam.z=homeZoom();cam.x=W*.56;cam.y=H*.42;clampCam()}
+const sc=()=>fit*cam.z;
+function clampCam(){const s=sc(),hw=cssW/2/s,hh=cssH/2/s;cam.x=hw*2>=W?W/2:clamp(cam.x,hw,W-hw);cam.y=hh*2>=H?H/2+18/s:clamp(cam.y,hh-30/s,H-hh+60/s)}
+const toWorld=(sx,sy)=>[(sx-cssW/2)/sc()+cam.x,(sy-cssH/2)/sc()+cam.y];
+function zoomAt(f,sx,sy){camTouched=true;const[wx,wy]=toWorld(sx,sy);cam.z=clamp(cam.z*f,1,4);const s=sc();cam.x=wx-(sx-cssW/2)/s;cam.y=wy-(sy-cssH/2)/s;clampCam()}
+const pointers=new Map();let drag=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{SND.init();cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});if(pointers.size===1)drag={sx:e.offsetX,sy:e.offsetY,cx:cam.x,cy:cam.y,moved:false};else if(pointers.size===2){const[a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null}});
+cv.addEventListener('pointermove',e=>{const p=pointers.get(e.pointerId);if(p){p.x=e.offsetX;p.y=e.offsetY}
+ if(pinch&&pointers.size===2){const[a,b]=[...pointers.values()],d=Math.hypot(a.x-b.x,a.y-b.y);const f=pinch.z*d/pinch.d/cam.z;zoomAt(f,(a.x+b.x)/2,(a.y+b.y)/2);return}
+ if(drag){const dx=e.offsetX-drag.sx,dy=e.offsetY-drag.sy;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved&&cam.z>1){camTouched=true;cam.x=drag.cx-dx/sc();cam.y=drag.cy-dy/sc();clampCam()}}
+ const h=hitNode(...toWorld(e.offsetX,e.offsetY));hover=h?h.id:null;cv.style.cursor=hitBubble(...toWorld(e.offsetX,e.offsetY))||h?'pointer':cam.z>1?'grab':'crosshair';showTip(e)});
+function endPtr(e){const wasDrag=drag&&drag.moved;pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;if(e.type==='pointerup'&&drag&&!wasDrag&&pointers.size===0)clickAt(e.offsetX,e.offsetY);if(pointers.size===0)drag=null}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);cv.addEventListener('pointerleave',()=>{hover=null;$('tip').classList.add('hidden')});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.offsetX,e.offsetY)},{passive:false});
+cv.addEventListener('dblclick',resetCam);
+$('zin').onclick=()=>zoomAt(1.3,cssW/2,cssH/2);$('zout').onclick=()=>zoomAt(1/1.3,cssW/2,cssH/2);$('zreset').onclick=resetCam;
+function hitNode(wx,wy){let best=null,bd=1e9;for(const d of NODES){const dist=Math.hypot(d.x-wx,d.y-wy),lim=Math.max(d.r+7,18/sc());if(dist<lim&&dist<bd){bd=dist;best=d}}return best}
+function bubblePos(b,t){const d=ND[b.id];return[d.x,d.y-d.r-20+Math.sin(t*3+b.ph)*2.2]}
+function hitBubble(wx,wy){const t=performance.now()/1000;const lim=Math.max(12,20/sc());return bubbles.find(b=>{const[x,y]=bubblePos(b,t);return Math.hypot(x-wx,y-wy)<lim})}
+function clickAt(sx,sy){const[wx,wy]=toWorld(sx,sy);
+ if(S.started&&!S.over){const b=hitBubble(wx,wy);if(b)return collectBubble(b)}
+ const d=hitNode(wx,wy);
+ if(!d){if(selected){selected=null;uiDirty=true}return}
+ if(S.awaiting)return startFrom(d.id);
+ selected=d.id;SND.sfx('select');uiDirty=true}
+function showTip(e){const tip=$('tip');if(!hover){tip.classList.add('hidden');return}const n=node(hover),d=ND[hover];
+ tip.innerHTML='<b></b><span></span>';tip.querySelector('b').textContent=d.name;
+ tip.querySelector('span').textContent=n.fallen?'UPADŁY · 100%':vis(n)?`${n.core?'Rdzeń · ':''}obciążenie ${Math.round(n.load)}%`:immune(n)?`odporny jeszcze ${Math.min(99,n.immune-S.day)} dni`:S.awaiting?'kliknij, aby wskazać pierwsze wykrycie':'stabilny';
+ tip.style.left=Math.min(innerWidth-180,e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.classList.remove('hidden')}
+
+/* ================= MAIN RENDER ================= */
+let ocean,amb=[];
+function nodeCol(n){if(n.fallen)return'#ff3355';if(vis(n))return n.load>66?'#ff667d':'#ffc66d';if(immune(n))return'#69e0b1';return'#50d9ef'}
+function render(now){
+ const t=now/1000,c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+ let shx=0,shy=0;if(shakeAmt>.1){shx=(rnd()-.5)*shakeAmt;shy=(rnd()-.5)*shakeAmt}
+ const s=sc()*dpr;c.setTransform(s,0,0,s,(cssW/2+shx)*dpr-cam.x*s,(cssH/2+shy)*dpr-cam.y*s);
+ if(!ocean){ocean=c.createRadialGradient(W/2,H/2,40,W/2,H/2,620);ocean.addColorStop(0,'#13304a');ocean.addColorStop(1,'#071322')}
+ c.fillStyle=ocean;c.beginPath();c.roundRect?c.roundRect(0,0,W,H,10):c.rect(0,0,W,H);c.fill();
+ c.strokeStyle='rgba(107,182,213,.07)';c.lineWidth=.6;c.beginPath();for(let x=0;x<=W;x+=W/12){c.moveTo(x,0);c.lineTo(x,H)}for(let y=0;y<=H;y+=H/6){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();
+ c.drawImage(landCv,0,0,W,H);
+ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+ // routes
+ c.lineCap='round';
+ EDGES.forEach(e=>{const A=node(e.a),B=node(e.b),cut=!edgeOpen(e.i),hot=vis(A)||vis(B),cu=curve(e.a,e.b);
+  c.strokeStyle=cut?'rgba(255,102,125,.35)':hot?'rgba(255,198,109,.42)':'rgba(83,204,229,.22)';c.lineWidth=cut?1:hot?1.4:1.1;c.setLineDash(cut?[2,6]:[4,7]);c.lineDashOffset=RM?0:-t*(hot?16:9);
+  const draw=(ox)=>{c.beginPath();c.moveTo(cu.ax+ox,cu.ay);c.quadraticCurveTo(cu.cx+ox,cu.cy,cu.bx+ox,cu.by);c.stroke()};draw(0);if(cu.wrap)draw(cu.bx<0?W:-W)});
+ c.setLineDash([]);
+ // ambient traffic
+ for(const a of amb){const[x,y]=qpt(a.c,a.p);c.fillStyle=`rgba(130,230,255,${.75*Math.sin(a.p*Math.PI)})`;c.fillRect(x-.9,y-.9,1.8,1.8)}
+ // infection packets
+ for(const p of S.packets){const cu=curve(p.f,p.t);if(p.leap){cu.cy-=60}for(let k=0;k<7;k++){const tp=p.p-k*.025;if(tp<0)break;const[x,y]=qpt(cu,tp);c.fillStyle=`rgba(255,${80+k*12},110,${(1-k/7)*.9})`;c.beginPath();c.arc(x,y,2.6-k*.28,0,TAU);c.fill()}
+  const[x,y]=qpt(cu,p.p);c.shadowColor='#ff667d';c.shadowBlur=12;c.fillStyle='#ffd0d8';c.beginPath();c.arc(x,y,2.2,0,TAU);c.fill();c.shadowBlur=0}
+ // waves
+ for(const w of fx.waves){const k=w.t/w.life;if(w.scan){c.strokeStyle=w.color;c.globalAlpha=(1-k)*.6;c.lineWidth=2;c.beginPath();c.arc(w.x,w.y,w.max*k,0,TAU);c.stroke();continue}c.strokeStyle=w.color;c.globalAlpha=(1-k)*.8;c.lineWidth=2.2*(1-k)+.4;c.beginPath();c.arc(w.x,w.y,6+w.max*easeOut(k),0,TAU);c.stroke()}
+ c.globalAlpha=1;
+ // sweeping scanline
+ if(!RM){const sx=(t*70)%(W+200)-100,g=c.createLinearGradient(sx-90,0,sx,0);g.addColorStop(0,'rgba(80,217,239,0)');g.addColorStop(1,'rgba(80,217,239,.035)');c.fillStyle=g;c.fillRect(sx-90,0,90,H);c.fillStyle='rgba(120,230,255,.18)';c.fillRect(sx,0,1,H)}
+ c.restore();
+ // nodes
+ for(const d of NODES)drawNode(c,node(d.id),d,t);
+ // bubbles
+ for(const b of bubbles){const[x,y]=bubblePos(b,t),col=b.type==='data'?'#50d9ef':'#ff667d',k=b.life/b.max;
+  c.strokeStyle=col;c.globalAlpha=.4;c.lineWidth=1;c.beginPath();c.moveTo(x,y+8);c.lineTo(ND[b.id].x,ND[b.id].y-ND[b.id].r-2);c.stroke();c.globalAlpha=1;
+  c.shadowColor=col;c.shadowBlur=14;c.fillStyle=b.type==='data'?'#0b3346':'#3a0d18';c.beginPath();c.arc(x,y,8.5,0,TAU);c.fill();c.shadowBlur=0;c.strokeStyle=col;c.lineWidth=1.4;c.stroke();
+  c.lineWidth=2;c.beginPath();c.arc(x,y,11.5,-Math.PI/2,-Math.PI/2+TAU*k);c.stroke();
+  c.fillStyle=col;c.font='700 10px Manrope,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b.type==='data'?'+':'◆',x,y+.5);if(k<.3&&Math.sin(t*20)>0){c.globalAlpha=.5;c.beginPath();c.arc(x,y,8.5,0,TAU);c.fill();c.globalAlpha=1}}
+ // particles & texts
+ for(const p of fx.parts){c.globalAlpha=clamp(p.life/p.max,0,1);c.fillStyle=p.color;c.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}
+ c.textAlign='center';c.textBaseline='middle';
+ for(const tx of fx.texts){const k=tx.life/tx.max;c.globalAlpha=clamp(k*1.6,0,1);c.font=`800 ${tx.size}px Manrope,sans-serif`;c.fillStyle='#020711';c.fillText(tx.text,tx.x+1,tx.y+1);c.fillStyle=tx.color;c.fillText(tx.text,tx.x,tx.y)}
+ c.globalAlpha=1;
+ // awaiting hint pulse
+ if(S.awaiting){for(const d of NODES){c.strokeStyle='rgba(255,198,109,'+(.35+.3*Math.sin(t*4+d.i))+')';c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.arc(d.x,d.y,d.r+9,0,TAU);c.stroke()}c.setLineDash([])}
+}
+const easeOut=k=>1-Math.pow(1-k,3);
+function drawNode(c,n,d,t){const{x,y,r}=d,col=nodeCol(n),v=vis(n);
+ const gr=c.createRadialGradient(x,y,0,x,y,r*(v?3.6:2.6));gr.addColorStop(0,col+(v?'66':'33'));gr.addColorStop(1,col+'00');c.fillStyle=gr;c.beginPath();c.arc(x,y,r*(v?3.6:2.6),0,TAU);c.fill();
+ if(v&&!RM){for(let k=0;k<2;k++){const p=(t*(n.fallen?.9:.55)+k*.5)%1;c.strokeStyle=col;c.globalAlpha=(1-p)*.5;c.lineWidth=1.2;c.beginPath();c.arc(x,y,r+p*r*2.6,0,TAU);c.stroke()}c.globalAlpha=1}
+ let jx=0,jy=0;if(n.fallen&&!RM){jx=(rnd()-.5)*1.4;jy=(rnd()-.5)*1.4}else if(n.hidden&&n.infected&&!RM&&(t*7.3%1)<.06){jx=1.5}
+ c.fillStyle=n.fallen?'#2a0710':'#0a1626';c.strokeStyle=col;c.lineWidth=1.6;c.beginPath();c.arc(x+jx,y+jy,r,0,TAU);c.fill();c.stroke();
+ c.fillStyle=col;c.beginPath();c.arc(x+jx,y+jy,r*.42,0,TAU);c.fill();
+ if(n.fallen&&!RM){c.fillStyle='#ff3355';for(let k=0;k<3;k++)c.fillRect(x+(rnd()-.5)*r*2,y+(rnd()-.5)*r*2,rnd()*4+1,1.2)}
+ if(v){c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=2.6;c.beginPath();c.arc(x,y,r+3.4,0,TAU);c.stroke();c.strokeStyle=col;c.beginPath();c.arc(x,y,r+3.4,-Math.PI/2,-Math.PI/2+TAU*clamp(n.dl/100,0,1));c.stroke()}
+ if(immune(n)){c.strokeStyle='#69e0b1';c.lineWidth=1.2;c.setLineDash([3,4]);c.lineDashOffset=-t*8;c.beginPath();c.arc(x,y,r+4,0,TAU);c.stroke();c.setLineDash([])}
+ if(n.fw){c.strokeStyle='#7fb8ff';c.lineWidth=1.3;for(let l=0;l<n.fw;l++){const R=r+7+l*3;c.globalAlpha=.85-l*.25;c.beginPath();for(let k=0;k<=6;k++){const a=k/6*TAU+Math.PI/6;k?c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R):c.moveTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}c.stroke()}c.globalAlpha=1}
+ if(n.q){c.strokeStyle='#ffc66d';c.lineWidth=1.4;c.setLineDash([5,4]);c.lineDashOffset=t*10;c.beginPath();c.arc(x,y,r+13,0,TAU);c.stroke();c.setLineDash([])}
+ if(n.lab){const bx=x+r*.9,by=y-r*.9,on=labPowerOf(n);c.fillStyle=on?'#2b1f55':'#2a1a1a';c.strokeStyle=on?'#b49bff':'#7a5560';c.lineWidth=1.1;c.beginPath();c.arc(bx,by,4.6,0,TAU);c.fill();c.stroke();c.fillStyle=on?'#d9ccff':'#a07a80';c.font='700 5.5px Manrope,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('L',bx,by+.3);if(on&&!RM){c.globalAlpha=.4+.4*Math.sin(t*3+d.i);c.beginPath();c.arc(bx,by,6.4,0,TAU);c.stroke();c.globalAlpha=1}}
+ if(n.core&&S.started){const cy=y-r-8+Math.sin(t*2.4)*1.2;c.save();c.translate(x,cy);c.rotate(Math.PI/4);c.fillStyle='#ff3355';c.shadowColor='#ff3355';c.shadowBlur=10;c.fillRect(-3,-3,6,6);c.restore();c.shadowBlur=0}
+ if(selected===n.id){const R=r+16,rot=RM?0:t*.8;c.strokeStyle='#ffffff';c.lineWidth=1.5;for(let k=0;k<4;k++){const a=rot+k*Math.PI/2;c.beginPath();c.arc(x,y,R,a-.3,a+.3);c.stroke()}}
+ else if(hover===n.id){c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.beginPath();c.arc(x,y,r+6,0,TAU);c.stroke()}
+ c.textAlign='center';c.textBaseline='alphabetic';c.font='600 7.6px "DM Mono",monospace';c.fillStyle='rgba(2,7,17,.75)';const ly=y+r+(n.q?20:13);c.fillText(d.short,x+.6,ly+.6);c.fillStyle=selected===n.id?'#ffffff':'rgba(215,231,248,.88)';c.fillText(d.short,x,ly);
+ if(v){c.font='700 7.4px "DM Mono",monospace';c.fillStyle=col;c.fillText(n.fallen?'UPADŁY':Math.round(n.dl)+'%',x,ly+9)}}
+
+/* ================= UPDATE ================= */
+function updateFx(rdt,gdt){
+ shakeAmt*=Math.pow(.02,rdt);
+ for(let i=fx.parts.length-1;i>=0;i--){const p=fx.parts[i];p.life-=rdt;p.x+=p.vx*rdt;p.y+=p.vy*rdt;p.vx*=.94;p.vy*=.94;if(p.life<=0)fx.parts.splice(i,1)}
+ for(let i=fx.texts.length-1;i>=0;i--){const tx=fx.texts[i];tx.life-=rdt;tx.y-=12*rdt;if(tx.life<=0)fx.texts.splice(i,1)}
+ for(let i=fx.waves.length-1;i>=0;i--){const w=fx.waves[i];w.t+=rdt;if(w.t>=w.life)fx.waves.splice(i,1)}
+ if(!RM&&amb.length<46&&rnd()<.5){const e=pick(EDGES);if(edgeOpen(e.i)&&!(node(e.a).fallen||node(e.b).fallen)){const fwd=rnd()<.5;amb.push({c:fwd?curve(e.a,e.b):curve(e.b,e.a),p:0,v:.25+rnd()*.35})}}
+ for(let i=amb.length-1;i>=0;i--){amb[i].p+=amb[i].v*rdt;if(amb[i].p>=1)amb.splice(i,1)}
+ S.nodes.forEach(n=>n.dl+=(n.load-n.dl)*Math.min(1,rdt*5));
+}
+const isPaused=()=>!S.running||S.over||!S.started||!$('eventModal').classList.contains('hidden')||!$('techModal').classList.contains('hidden')||!$('logModal').classList.contains('hidden')||!$('helpModal').classList.contains('hidden');
+let last=performance.now(),lastUI=0,lastLand=0;
+function frame(now){
+ const rdt=Math.min(.1,(now-last)/1000);last=now;
+ if(!isPaused()){const gdt=rdt*S.speed;acc+=gdt;updatePackets(gdt);
+  for(let i=bubbles.length-1;i>=0;i--){bubbles[i].life-=rdt*(1+(S.speed-1)*.4);if(bubbles[i].life<=0){bubbles.splice(i,1)}}
+  while(acc>=1){acc-=1;step();if(isPaused())break}}
+ updateFx(rdt);
+ if(landDirty&&now-lastLand>180){recolorLand();lastLand=now}
+ render(now);
+ if(uiDirty||now-lastUI>200){updateUI();lastUI=now;uiDirty=false}
+ requestAnimationFrame(frame)}
+
+/* ================= DOM UI ================= */
+function buildAbilities(){const box=$('abilities');box.innerHTML='';ABIL.forEach(a=>{const b=document.createElement('button');b.className='ab';b.id='ab-'+a.id;b.title=`${a.name} [${a.key}]`;
+ b.innerHTML='<span class="ab-cd"></span><span class="ab-key"></span><span class="ab-cdt"></span><span class="ab-ico"></span><span class="ab-name"></span><span class="ab-cost"></span>';
+ b.querySelector('.ab-key').textContent=a.key;b.querySelector('.ab-ico').textContent=a.ico;b.querySelector('.ab-name').textContent=a.name;b.onclick=()=>{SND.init();useAbility(a.id)};box.append(b)})}
+function setText(id,v){const e=$(id);if(e.textContent!==String(v))e.textContent=v}
+function updateUI(){
+ const inf=S.nodes.filter(vis).length,integ=integrity(),inc=income();
+ setText('day',String(S.day).padStart(2,'0'));setText('points',fmt(S.pts));setText('income',S.started?`+${f1(inc)}/d`:'');setText('active',`${inf} / ${S.nodes.length}`);
+ setText('integText',Math.round(integ)+'%');const ig=$('integ');ig.style.width=integ+'%';ig.className='fill '+(integ<45?'crit':integ<70?'warn':'integ');
+ setText('resLabel',S.deploying?'Wdrażanie protokołu':'Kontrprotokół');const left=infected().length;setText('resText',S.deploying?`${left} ognisk`:Math.floor(S.research)+'%');const rs=$('res');rs.style.width=(S.deploying?100:S.research)+'%';rs.className='fill'+(S.deploying?' deploy':'');
+ const paused=S.started&&!S.over&&!S.running;$('pauseBadge').classList.toggle('hidden',!paused);setText('pause',S.running?'Ⅱ':'▶');setText('mute',SND.muted?'✕':'♪');
+ if(S.started&&!S.over)setText('status',S.deploying?'WDRAŻANIE':S.running?'W TOKU':'WSTRZYMANO');
+ const lvl=inf>8?['KRYTYCZNE','red']:inf>4?['WYSOKIE','amber']:inf>0?['UMIARKOWANE','amber']:['NISKIE','green'];const th=$('threat');th.textContent=S.deploying?'SŁABNIE':lvl[0];th.className='chip '+(S.deploying?'green':lvl[1]);
+ setText('strain',S.started?S.anom.name:'— brak sygnatury —');const ep=S.deploying?0:clamp((S.anom.evo-(S.anom.next-12-S.anom.traits.length*4))/(12+S.anom.traits.length*4),0,1);$('evo').style.width=(S.anom.traits.length>=TRAITS.length?100:ep*100)+'%';setText('evoText',S.anom.traits.length>=TRAITS.length?'MAX':Math.round(ep*100)+'%');
+ const tr=$('traits'),key=S.anom.traits.join();if(tr.dataset.k!==key){tr.dataset.k=key;tr.innerHTML='';if(!S.anom.traits.length)tr.innerHTML='<span class="trait none">Brak mutacji</span>';S.anom.traits.forEach(id=>{const t=TRAITS.find(x=>x.id===id),s=document.createElement('span');s.className='trait';s.textContent=t.icon+' '+t.name;s.title=t.desc;tr.append(s)})}
+ // node panel
+ const n=sel(),d=n&&ND[n.id];
+ setText('nodeName',d?d.name:'Brak wyboru');setText('nodeDesc',d?d.desc+(n.core?' · rdzeń anomalii':''):S.awaiting?'Wskaż na mapie miejsce pierwszego wykrycia.':'Wybierz punkt na mapie.');
+ setText('nodePop',d?fmt(d.pop)+' mln':'—');setText('nodeInf',d?(n.fallen?'100%':vis(n)?Math.round(n.load)+'%':'0%'):'—');
+ setText('nodeInfra',d?[n.fw?'FW'+n.fw:'',n.lab?(labPowerOf(n)?'LAB':'LAB✕'):'',n.q?'KWAR.':''].filter(Boolean).join(' · ')||'brak':'—');
+ setText('nodeLink',d?neighbors(n.id).length+' łącz':'—');
+ const chip=$('nodeChip');if(d){const st=n.fallen?['UPADŁY','red']:n.core&&vis(n)?['RDZEŃ','red']:vis(n)?(n.load>66?['KRYTYCZNY','red']:['ZAKŁÓCONY','amber']):immune(n)?['ODPORNY','green']:n.q?['KWARANTANNA','amber']:['STABILNY','cyan'];chip.className='chip '+st[1];chip.textContent=st[0]}else{chip.className='';chip.textContent=''}
+ const live=S.started&&!S.over;
+ $('actStab').disabled=!live||!n||!vis(n)||n.fallen||S.pts<STAB||(n.scd||0)>S.day;
+ $('actFw').disabled=!live||!n||n.fw>=2||S.pts<S.mods.fwCost*((n?n.fw:0)+1);setText('cFw',n&&n.fw>=2?'MAKS.':`${S.mods.fwCost*((n?n.fw:0)+1)} pkt · poz. ${(n?n.fw:0)+1}`);
+ const labs=S.nodes.filter(x=>x.lab).length;$('actLab').disabled=!live||!n||n.lab||n.fallen||labs>=4||S.pts<labCost();setText('cLab',n&&n.lab?'DZIAŁA':labs>=4?'LIMIT 4/4':`${labCost()} pkt · ${labs}/4`);
+ $('actQ').disabled=!live||!n;$('actQ').classList.toggle('on',!!(n&&n.q));$('qLabel').firstChild.textContent=n&&n.q?'Znieś kwarant. ':'Kwarantanna ';
+ $('actRestart').classList.toggle('hidden',!(n&&n.fallen));$('actRestart').disabled=!live||S.pts<12;
+ setText('cStab',n&&(n.scd||0)>S.day?`odnowa ${n.scd-S.day} d`:n&&n.core&&!S.deploying?STAB+' pkt · min. '+CORE_MIN+'%':STAB+' pkt · co 3 dni');
+ // abilities
+ ABIL.forEach(a=>{const b=$('ab-'+a.id);if(!b)return;const lock=a.id!=='analysis'&&a.id!=='tech'&&!S.unlocked[a.id];b.classList.toggle('lock',lock);
+  let cost=a.id==='analysis'?analysisCost():a.cost,cdLeft=S.cd[a.id]?Math.max(0,S.cd[a.id]-S.day):0;
+  b.querySelector('.ab-cost').textContent=a.id==='tech'?S.owned.length+'/12':cost+' pkt';
+  b.querySelector('.ab-cdt').textContent=cdLeft?cdLeft+'d':'';b.querySelector('.ab-cd').style.setProperty('--p',cdLeft&&a.cd?(cdLeft/(a.id==='emp'?S.mods.empCd:a.cd)*100)+'%':'0%');
+  const ok=live&&!lock&&!cdLeft&&(a.id==='tech'||S.pts>=cost)&&!(a.id==='analysis'&&S.deploying);b.disabled=!live&&a.id!=='tech'||lock;b.classList.toggle('ready',ok&&a.id!=='tech')});
+ const techAff=TECH.some(t=>!S.owned.includes(t.id)&&(t.t===1||S.owned.includes(TECH.find(x=>x.br===t.br&&x.t===t.t-1).id))&&S.pts>=t.cost);$('ab-tech').classList.toggle('ready',live&&techAff);
+ if(histDirty)drawSpark();
+}
+function drawSpark(){histDirty=false;const c=$('spark'),r=c.getBoundingClientRect();if(!r.width)return;const p=Math.min(2,devicePixelRatio||1);c.width=r.width*p;c.height=r.height*p;const g=c.getContext('2d');g.scale(p,p);const w=r.width,h=r.height;
+ g.strokeStyle='rgba(119,168,216,.1)';g.lineWidth=1;for(let k=1;k<4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke()}
+ const hs=S.hist;setText('telemetryDay',hs.length?`${hs.length} dni`:'');if(hs.length<2)return;
+ const X=i=>i/(hs.length-1)*(w-4)+2;
+ const line=(idx,max,col,fill)=>{g.beginPath();hs.forEach((v,i)=>{const y=h-3-(v[idx]/max)*(h-8);i?g.lineTo(X(i),y):g.moveTo(X(i),y)});g.strokeStyle=col;g.lineWidth=1.6;g.stroke();if(fill){g.lineTo(X(hs.length-1),h);g.lineTo(X(0),h);g.closePath();const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,col+'44');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fill()}};
+ line(0,100,'#69e0b1',true);line(2,100,'#609cff');line(1,S.nodes.length,'#ff667d')}
+
+/* ================= CONTROLS ================= */
+function setSpeed(v){S.speed=v;if(S.started&&!S.over)S.running=true;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('active',+x.dataset.speed===v));SND.sfx('click');uiDirty=true}
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{SND.init();setSpeed(+b.dataset.speed)});
+function togglePause(){if(!S.started||S.over)return;S.running=!S.running;SND.sfx('click');uiDirty=true}
+$('pause').onclick=()=>{SND.init();togglePause()};
+$('mute').onclick=()=>{SND.init();SND.setMuted(!SND.muted);uiDirty=true};
+$('actStab').onclick=actStab;$('actFw').onclick=actFw;$('actLab').onclick=actLab;$('actQ').onclick=actQ;$('actRestart').onclick=actRestart;
+$('logBtn').onclick=()=>{const l=$('logList');l.innerHTML='';if(!S.logs.length)l.textContent='Brak zdarzeń.';S.logs.forEach(e=>{const d=document.createElement('div');d.className='log-item '+e.t;d.textContent=`Dzień ${e.d} › ${e.m}`;l.append(d)});$('logModal').classList.remove('hidden')};
+$('helpBtn').onclick=()=>$('helpModal').classList.remove('hidden');
+$('coachClose').onclick=()=>$('coach').classList.add('hidden');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.overlay').classList.add('hidden'));
+document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-diff]').forEach(x=>x.classList.remove('active'));b.classList.add('active');diffChoice=b.dataset.diff;SND.init();SND.sfx('click')});
+$('startBtn').onclick=()=>{SND.init();const name=$('codename').value.trim().toUpperCase()||'PROTOKÓŁ LATARNIA';S=newState(diffChoice,name);bubbles=[];achNew=[];selected=null;acc=0;fx.parts=[];fx.texts=[];fx.waves=[];S.awaiting=true;
+ $('opName').textContent=name;$('startScreen').classList.add('hidden');$('hint').textContent='Kliknij węzeł, w którym wykryto anomalię';$('status').textContent='WYBIERZ WĘZEŁ';$('ticker').textContent='Oczekiwanie na lokalizację pierwszego wykrycia.';$('ticker').className='ticker';
+ store.del('sygnal-save-v2');SND.sfx('good');landDirty=uiDirty=histDirty=true;setSpeed(1);
+ coach('origin','Wskaż węzeł, w którym wykryto anomalię. Słabo połączone węzły (np. Oceania) dają więcej czasu, gęste huby (Europa, Azja) — więcej punktów za ryzyko.')};
+$('codename').addEventListener('keydown',e=>{if(e.key==='Enter')$('startBtn').click()});
+$('loadBtn').onclick=()=>{SND.init();if(!loadSave(store.get('sygnal-save-v2',null)))notify('Nie znaleziono zapisu.');else notify('Wczytano zapis. Naciśnij ▶ lub Spację, aby kontynuować.')};
+$('achBtn').onclick=()=>{renderAch($('achList'));$('achModal').classList.remove('hidden')};
+$('againBtn').onclick=()=>{$('endScreen').classList.add('hidden');showStart()};
+function showStart(){S=newState(diffChoice,'');bubbles=[];selected=null;landDirty=uiDirty=histDirty=true;$('startScreen').classList.remove('hidden');$('status').textContent='OCZEKIWANIE';$('hint').textContent='Uruchom symulację';
+ $('loadBtn').classList.toggle('hidden',!store.get('sygnal-save-v2',null));$('achCount').textContent=`${achGot.size}/${ACH.length}`;
+ const best=store.get('sygnal-best',{});const parts=Object.entries(DIFF).filter(([k])=>best[k]).map(([k,v])=>`${v.name}: ${fmt(best[k])}`);$('bestLine').textContent=parts.length?'Rekordy · '+parts.join(' · '):'Brak rekordów — czas to zmienić.'}
+addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
+ if(k==='escape'){const open=[...document.querySelectorAll('.overlay:not(.hidden)')].filter(o=>!['startScreen','endScreen','eventModal'].includes(o.id));if(open.length)open.forEach(o=>o.classList.add('hidden'));else{selected=null;uiDirty=true}return}
+ if((e.ctrlKey||e.metaKey)&&k==='s'){e.preventDefault();save();return}
+ if(!$('eventModal').classList.contains('hidden')||!$('startScreen').classList.contains('hidden')||!$('endScreen').classList.contains('hidden'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;SND.init();
+ const map={' ':togglePause,'1':()=>setSpeed(1),'2':()=>setSpeed(2),'3':()=>setSpeed(4),m:()=>$('mute').click(),a:()=>useAbility('analysis'),q:()=>useAbility('emp'),w:()=>useAbility('scan'),e:()=>useAbility('oc'),r:()=>useAbility('block'),t:()=>{if($('techModal').classList.contains('hidden'))openTech();else $('techModal').classList.add('hidden')},s:actStab,f:actFw,l:actLab,k:actQ,
+  tab:()=>{const l=S.nodes.filter(vis).sort((a,b)=>b.load-a.load);if(!l.length)return;const i=l.findIndex(n=>n.id===selected);selected=l[(i+1)%l.length].id;SND.sfx('select');uiDirty=true}};
+ if(map[k]){e.preventDefault();map[k]()}});
+addEventListener('visibilitychange',()=>{if(document.hidden&&S.started&&!S.over){S.running=false;autosave();uiDirty=true}});
+addEventListener('beforeunload',()=>autosave());
+
+/* ================= BOOT ================= */
+S=newState('normal','');buildAbilities();
+new ResizeObserver(()=>{resize();histDirty=true}).observe($('mapWrap'));resize();
+showStart();
+try{const h=window.claude&&window.claude.hot;if(h){h.snapshot(()=>S.started&&!S.over?JSON.parse(serial()):null);const go=d=>{if(d&&d.v===2)loadSave(d)};h.ready?h.ready(go):go(h.data)}}catch(e){}
+if(location.hash==='#debug')window.SYG={get S(){return S},step,updatePackets,startFrom,useAbility,actStab,actLab,actFw,buyTech,TECH,node,integrity,setSel:id=>selected=id};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
